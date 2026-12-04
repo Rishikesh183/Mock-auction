@@ -1,0 +1,2778 @@
+{
+ "source": "https://auction-tracker-ten.vercel.app/api/squads",
+ "fetchedAt": "2026-12-03T17:12:31.112Z",
+ "teams": [
+  {
+   "team_code": "CSK",
+   "purse": 28.05
+  },
+  {
+   "team_code": "MI",
+   "purse": 32.6
+  },
+  {
+   "team_code": "KKR",
+   "purse": 41.65
+  },
+  {
+   "team_code": "SRH",
+   "purse": 40.15
+  },
+  {
+   "team_code": "GT",
+   "purse": 8.75
+  },
+  {
+   "team_code": "RR",
+   "purse": 27.05
+  },
+  {
+   "team_code": "PBKS",
+   "purse": 18.6
+  },
+  {
+   "team_code": "LSG",
+   "purse": 47.45
+  },
+  {
+   "team_code": "RCB",
+   "purse": 14.15
+  },
+  {
+   "team_code": "DC",
+   "purse": 39.5
+  }
+ ],
+ "players": [
+  {
+   "team": "CSK",
+   "name": "Jamie Overton",
+   "price": 1.5,
+   "country": "ENG",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "CSK",
+   "name": "Akeal Hosein",
+   "price": 2,
+   "country": "WI",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "CSK",
+   "name": "Noor Ahmad",
+   "price": 10,
+   "country": "AFG",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "CSK",
+   "name": "Anshul Kamboj",
+   "price": 3.4,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "CSK",
+   "name": "Mukesh Choudhary",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "CSK",
+   "name": "Urvil Patel",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "CSK",
+   "name": "Kartik Sharma",
+   "price": 14.2,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "SRH",
+   "name": "Travis Head",
+   "price": 14,
+   "country": "AUS",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "SRH",
+   "name": "Jaydev Unadkat",
+   "price": 1,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "SRH",
+   "name": "Shivam Mavi",
+   "price": 0.75,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "SRH",
+   "name": "Onkar Tarmale",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "SRH",
+   "name": "Amit Kumar",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "SRH",
+   "name": "Gerald Coetzee",
+   "price": 2,
+   "country": "SA",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "SRH",
+   "name": "David Payne",
+   "price": 1.5,
+   "country": "ENG",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "SRH",
+   "name": "Kamindu Mendis",
+   "price": 0.75,
+   "country": "SL",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "SRH",
+   "name": "Dilshan Madhushanka",
+   "price": 0.75,
+   "country": "SL",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "DC",
+   "name": "Karun Nair",
+   "price": 0.5,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "DC",
+   "name": "Sahil Parakh",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "DC",
+   "name": "Ajay Mandal",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "DC",
+   "name": "Pathum Nissanka",
+   "price": 4,
+   "country": "SL",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "DC",
+   "name": "Dushmantha Chameera",
+   "price": 0.75,
+   "country": "SL",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "DC",
+   "name": "Rehan Ahmad",
+   "price": 0.75,
+   "country": "ENG",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "DC",
+   "name": "Lungi Ngidi",
+   "price": 2,
+   "country": "SA",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "DC",
+   "name": "Sameer Rizvi",
+   "price": 0.95,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "DC",
+   "name": "Prithvi Shaw",
+   "price": 0.75,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "DC",
+   "name": "Zeeshan Ansari",
+   "price": 0.4,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "trade",
+   "status": "retained"
+  },
+  {
+   "team": "DC",
+   "name": "Madhav Tiwari",
+   "price": 0.4,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "DC",
+   "name": "Tripurana Vijay",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "DC",
+   "name": "Kyle Jamieson",
+   "price": 2,
+   "country": "NZ",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "PBKS",
+   "name": "Prabhsimran Singh",
+   "price": 4,
+   "country": null,
+   "wk": true,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "MI",
+   "name": "Naman Dhir",
+   "price": 5.25,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "MI",
+   "name": "Suryakumar Yadav",
+   "price": 16.35,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "GT",
+   "name": "Jayant Yadav",
+   "price": 0.75,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "GT",
+   "name": "Kumar Kushagra",
+   "price": 0.65,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "GT",
+   "name": "Manav Suthar",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "GT",
+   "name": "Anuj Rawat",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "MI",
+   "name": "Tilak Varma",
+   "price": 8,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "GT",
+   "name": "Glenn Phillips",
+   "price": 2,
+   "country": "NZ",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "GT",
+   "name": "Tom Banton",
+   "price": 2,
+   "country": "ENG",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "MI",
+   "name": "Will Jacks",
+   "price": 5.25,
+   "country": "ENG",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "GT",
+   "name": "Luke Wood",
+   "price": 0.75,
+   "country": "ENG",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "MI",
+   "name": "Robin Minz",
+   "price": 0.65,
+   "country": null,
+   "wk": true,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "GT",
+   "name": "Prithviraj Yarra",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "MI",
+   "name": "Corbin Bosch",
+   "price": 0.75,
+   "country": "SA",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "MI",
+   "name": "Arshdeep Singh",
+   "price": 18,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "trade",
+   "status": "retained"
+  },
+  {
+   "team": "MI",
+   "name": "Raghu Sharma",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "MI",
+   "name": "Jasprit Bumrah",
+   "price": 18,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "SRH",
+   "name": "RS Ambrish",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "RCB",
+   "name": "Swapnil Singh",
+   "price": 0.5,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "MI",
+   "name": "Krish Bhagat",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "MI",
+   "name": "Mahipal Lomror",
+   "price": 0.5,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "MI",
+   "name": "Ruchit Ahir",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "MI",
+   "name": "Shardul Thakur",
+   "price": 2,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "MI",
+   "name": "Raj Bawa",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "MI",
+   "name": "Ashwani Kumar",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "MI",
+   "name": "Sherfane Rutherford",
+   "price": 2.6,
+   "country": "WI",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "MI",
+   "name": "Mitchell Santner",
+   "price": 2,
+   "country": "NZ",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "MI",
+   "name": "Quinton De Kock",
+   "price": 1,
+   "country": "SA",
+   "wk": true,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "MI",
+   "name": "Ryan Rickelton",
+   "price": 1,
+   "country": "SA",
+   "wk": true,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "KKR",
+   "name": "Ajinkya Rahane",
+   "price": 1.5,
+   "country": null,
+   "wk": false,
+   "captain": true,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "KKR",
+   "name": "Matheesha Pathirana",
+   "price": 18,
+   "country": "SL",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "KKR",
+   "name": "Mustafizur Rahman",
+   "price": 9.2,
+   "country": "BAN",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "KKR",
+   "name": "Rachin Ravindra",
+   "price": 2,
+   "country": "NZ",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "KKR",
+   "name": "Tejasvi Singh",
+   "price": 3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "KKR",
+   "name": "Akash Deep",
+   "price": 1,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "KKR",
+   "name": "Navdeep Saini",
+   "price": 0.75,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "KKR",
+   "name": "Umran Malik",
+   "price": 0.75,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "KKR",
+   "name": "Rahul Tripathi",
+   "price": 0.75,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "KKR",
+   "name": "Daksh Kamra",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "KKR",
+   "name": "Finn Allen",
+   "price": 2,
+   "country": "NZ",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "KKR",
+   "name": "Angkrish Raghuvanshi",
+   "price": 3,
+   "country": null,
+   "wk": true,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "KKR",
+   "name": "Cameron Green",
+   "price": 25.2,
+   "country": "AUS",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "KKR",
+   "name": "Rovman Powell",
+   "price": 1.5,
+   "country": "WI",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "KKR",
+   "name": "Rinku Singh",
+   "price": 13,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "KKR",
+   "name": "Ramandeep Singh",
+   "price": 4,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "KKR",
+   "name": "Anukul Roy",
+   "price": 0.4,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "KKR",
+   "name": "Sunil Narine",
+   "price": 12,
+   "country": "WI",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "SRH",
+   "name": "Abhishek Sharma",
+   "price": 14,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "SRH",
+   "name": "Ishan Kishan",
+   "price": 11.25,
+   "country": null,
+   "wk": true,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "SRH",
+   "name": "Heinrich Klaasen",
+   "price": 23,
+   "country": "SA",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "SRH",
+   "name": "Nitish Kumar Reddy",
+   "price": 6,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "SRH",
+   "name": "Aniket Verma",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "SRH",
+   "name": "Salil Arora",
+   "price": 1.5,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "SRH",
+   "name": "Pat Cummins",
+   "price": 18,
+   "country": "AUS",
+   "wk": false,
+   "captain": true,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "SRH",
+   "name": "Shivang Kumar",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "MI",
+   "name": "Keshav Maharaj",
+   "price": 0.75,
+   "country": "SA",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "KKR",
+   "name": "Kartik Tyagi",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "RCB",
+   "name": "Abhinandan Singh",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "RCB",
+   "name": "Vicky Ostwal",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "RCB",
+   "name": "Kanishk Chouhan",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "RCB",
+   "name": "Jacob Duffy",
+   "price": 2,
+   "country": "NZ",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "RCB",
+   "name": "Nuwan Thushara",
+   "price": 1.6,
+   "country": "SL",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "RCB",
+   "name": "Jordan Cox",
+   "price": 0.75,
+   "country": "ENG",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "GT",
+   "name": "Shubman Gill",
+   "price": 16.5,
+   "country": null,
+   "wk": false,
+   "captain": true,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "GT",
+   "name": "Sai Sudharsan",
+   "price": 8.5,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "GT",
+   "name": "Jos Buttler",
+   "price": 15.75,
+   "country": "ENG",
+   "wk": true,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "GT",
+   "name": "Washington Sundar",
+   "price": 3.2,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "GT",
+   "name": "Nishant Sindhu",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "GT",
+   "name": "Jason Holder",
+   "price": 7,
+   "country": "WI",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "GT",
+   "name": "Rahul Tewatia",
+   "price": 4,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "GT",
+   "name": "Rashid Khan",
+   "price": 18,
+   "country": "AFG",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "GT",
+   "name": "Arshad Khan",
+   "price": 1.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "GT",
+   "name": "Kagiso Rabada",
+   "price": 10.75,
+   "country": "SA",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "GT",
+   "name": "Prasidh Krishna",
+   "price": 9.5,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "GT",
+   "name": "Mohammad Siraj",
+   "price": 12.25,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "GT",
+   "name": "Harshal Patel",
+   "price": 4,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "trade",
+   "status": "retained"
+  },
+  {
+   "team": "GT",
+   "name": "Ravi Sai Kishore",
+   "price": 2,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "GT",
+   "name": "Gurnoor Brar",
+   "price": 1.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "GT",
+   "name": "Ashok Sharma",
+   "price": 0.9,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "LSG",
+   "name": "Mohsin Khan",
+   "price": 4,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "LSG",
+   "name": "Prince Yadav",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "LSG",
+   "name": "Kuldeep Yadav",
+   "price": 13.5,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "trade",
+   "status": "retained"
+  },
+  {
+   "team": "LSG",
+   "name": "Mayank Yadav",
+   "price": 11,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "LSG",
+   "name": "Shahbaz Ahmed",
+   "price": 2.4,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "LSG",
+   "name": "Akshat Raghuwanshi",
+   "price": 2.2,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "LSG",
+   "name": "Arjun Tendulkar",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "LSG",
+   "name": "Akash Singh",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "LSG",
+   "name": "Himmat Singh",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "SRH",
+   "name": "Sakib Hussain",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "RCB",
+   "name": "Jacob Bethell",
+   "price": 2.6,
+   "country": "ENG",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "RCB",
+   "name": "Richard Gleeson",
+   "price": 1.6,
+   "country": "ENG",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "RR",
+   "name": "Shimron Hetmyer",
+   "price": 11,
+   "country": "WI",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "RR",
+   "name": "Emanjot Chahal",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "RR",
+   "name": "Kuldeep Sen",
+   "price": 0.75,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "RR",
+   "name": "Ravi Singh",
+   "price": 0.95,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "RR",
+   "name": "Vignesh Puthur",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "RR",
+   "name": "Yudhvir Charak",
+   "price": 0.35,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "RR",
+   "name": "Yashasvi Jaiswal",
+   "price": 18,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "RR",
+   "name": "Vaibhav Suryavanshi",
+   "price": 1.1,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "RR",
+   "name": "Dhruv Jurel",
+   "price": 14,
+   "country": null,
+   "wk": true,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "RR",
+   "name": "Riyan Parag",
+   "price": 14,
+   "country": null,
+   "wk": false,
+   "captain": true,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "GT",
+   "name": "Ishant Sharma",
+   "price": 0.75,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "GT",
+   "name": "Kulwant Khejroliya",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "GT",
+   "name": "Shahrukh Khan",
+   "price": 4,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "GT",
+   "name": "Connor Esterhuizen",
+   "price": 0.75,
+   "country": "SA",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "RR",
+   "name": "Tushar Deshpande",
+   "price": 6.5,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "RR",
+   "name": "Adam Milne",
+   "price": 2.4,
+   "country": "NZ",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "RR",
+   "name": "Kwena Maphaka",
+   "price": 1.5,
+   "country": "SA",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "RCB",
+   "name": "Virat Kohli",
+   "price": 21,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "RCB",
+   "name": "Phil Salt",
+   "price": 11.5,
+   "country": "ENG",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "RCB",
+   "name": "Devdutt Padikkal",
+   "price": 2,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "RCB",
+   "name": "Rajat Patidar",
+   "price": 11,
+   "country": null,
+   "wk": false,
+   "captain": true,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "RCB",
+   "name": "Jitesh Sharma",
+   "price": 11,
+   "country": null,
+   "wk": true,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "RCB",
+   "name": "Tim David",
+   "price": 3,
+   "country": "AUS",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "RCB",
+   "name": "Romario Shepherd",
+   "price": 1.5,
+   "country": "WI",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "RCB",
+   "name": "Krunal Pandya",
+   "price": 5.75,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "RCB",
+   "name": "Rasikh Salam",
+   "price": 6,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "RCB",
+   "name": "Josh Hazlewood",
+   "price": 12.5,
+   "country": "AUS",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "RCB",
+   "name": "Suyash Sharma",
+   "price": 2.6,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "RCB",
+   "name": "Venkatesh Iyer",
+   "price": 7,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "RCB",
+   "name": "Yash Dayal",
+   "price": 5,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "LSG",
+   "name": "Avesh Khan",
+   "price": 9.75,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "LSG",
+   "name": "Wanindu Hasaranga",
+   "price": 2,
+   "country": "SL",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "LSG",
+   "name": "Anrich Nortje",
+   "price": 2,
+   "country": "SA",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "LSG",
+   "name": "George Linde",
+   "price": 1,
+   "country": "SA",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "LSG",
+   "name": "Naman Tiwari",
+   "price": 1,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "LSG",
+   "name": "Matthew Breetzke",
+   "price": 0.75,
+   "country": "SA",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "SRH",
+   "name": "Eshan Malinga",
+   "price": 1.2,
+   "country": "SL",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "PBKS",
+   "name": "Shreyas Iyer",
+   "price": 26.75,
+   "country": null,
+   "wk": false,
+   "captain": true,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "LSG",
+   "name": "Arshin Kulkarni",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "LSG",
+   "name": "Mitchell Marsh",
+   "price": 3.4,
+   "country": "AUS",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "LSG",
+   "name": "Josh Inglis",
+   "price": 8.6,
+   "country": "AUS",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "LSG",
+   "name": "Nicholas Pooran",
+   "price": 21,
+   "country": "WI",
+   "wk": true,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "LSG",
+   "name": "Ayush Badoni",
+   "price": 4,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "LSG",
+   "name": "Aiden Markram",
+   "price": 2,
+   "country": "SA",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "LSG",
+   "name": "Abdul Samad",
+   "price": 4.2,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "LSG",
+   "name": "Mukul Choudhary",
+   "price": 2.6,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "LSG",
+   "name": "Digvesh Rathi",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "PBKS",
+   "name": "Hardik Pandya",
+   "price": 18,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "trade",
+   "status": "retained"
+  },
+  {
+   "team": "PBKS",
+   "name": "Shashank Singh",
+   "price": 5.5,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "PBKS",
+   "name": "Marcus Stoinis",
+   "price": 11,
+   "country": "AUS",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "RR",
+   "name": "Manimaran Siddharth",
+   "price": 0.75,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "trade",
+   "status": "retained"
+  },
+  {
+   "team": "PBKS",
+   "name": "Xavier Bartlett",
+   "price": 0.8,
+   "country": "AUS",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "PBKS",
+   "name": "Marco Jansen",
+   "price": 7,
+   "country": "SA",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "RCB",
+   "name": "Mangesh Yadav",
+   "price": 5.2,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "RCB",
+   "name": "Satvik Deswal",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "RCB",
+   "name": "Vihaan Malhotra",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "KKR",
+   "name": "Luvnith Sisodia",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "KKR",
+   "name": "Blessing Muzarabani",
+   "price": 0.75,
+   "country": "ZIM",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "RCB",
+   "name": "Bhuvneshwar Kumar",
+   "price": 10.75,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "RR",
+   "name": "Donovan Ferreira",
+   "price": 1,
+   "country": "SA",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "RR",
+   "name": "Shubham Dubey",
+   "price": 0.8,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "RR",
+   "name": "Ravindra Jadeja",
+   "price": 14,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "RR",
+   "name": "Jofra Archer",
+   "price": 12.5,
+   "country": "ENG",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "RR",
+   "name": "Yash Raj Punja",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "RR",
+   "name": "Nandre Burger",
+   "price": 3.5,
+   "country": "SA",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "RR",
+   "name": "Brijesh Sharma",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "RR",
+   "name": "Ravi Bishnoi",
+   "price": 7.2,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "RR",
+   "name": "Sandeep Sharma",
+   "price": 4,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "RR",
+   "name": "Sushant Mishra",
+   "price": 0.9,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "RR",
+   "name": "Aman Rao Perala",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "RR",
+   "name": "Dasun Shanaka",
+   "price": 2,
+   "country": "SL",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "CSK",
+   "name": "Dewald Brevis",
+   "price": 2.2,
+   "country": "SA",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "CSK",
+   "name": "Shivam Dube",
+   "price": 12,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "CSK",
+   "name": "Rahul Chahar",
+   "price": 5.2,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "SRH",
+   "name": "Praful Hinge",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "SRH",
+   "name": "T Natarajan",
+   "price": 5,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "trade",
+   "status": "retained"
+  },
+  {
+   "team": "SRH",
+   "name": "Khaleel Ahmed",
+   "price": 4.8,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "trade",
+   "status": "retained"
+  },
+  {
+   "team": "SRH",
+   "name": "R Smaran",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "SRH",
+   "name": "Harsh Dubey",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "SRH",
+   "name": "Krains Fuletra",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "SRH",
+   "name": "Nathan Ellis",
+   "price": 2,
+   "country": "AUS",
+   "wk": false,
+   "captain": false,
+   "via": "trade",
+   "status": "retained"
+  },
+  {
+   "team": "SRH",
+   "name": "Brydon Carse",
+   "price": 1,
+   "country": "ENG",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "DC",
+   "name": "Abishek Porel",
+   "price": 4,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "DC",
+   "name": "Mitchell Starc",
+   "price": 11.75,
+   "country": "AUS",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "DC",
+   "name": "Nitish Rana",
+   "price": 4.2,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "DC",
+   "name": "KL Rahul",
+   "price": 14,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "DC",
+   "name": "Rishabh Pant",
+   "price": 15,
+   "country": null,
+   "wk": true,
+   "captain": false,
+   "via": "trade",
+   "status": "retained"
+  },
+  {
+   "team": "DC",
+   "name": "Axar Patel",
+   "price": 16.5,
+   "country": null,
+   "wk": false,
+   "captain": true,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "DC",
+   "name": "Tristan Stubbs",
+   "price": 10,
+   "country": "SA",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "DC",
+   "name": "David Miller",
+   "price": 2,
+   "country": "SA",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "CSK",
+   "name": "Prashant Veer",
+   "price": 14.2,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "DC",
+   "name": "Ashutosh Sharma",
+   "price": 3.8,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "DC",
+   "name": "Vipraj Nigam",
+   "price": 0.5,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "DC",
+   "name": "Mukesh Kumar",
+   "price": 8,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "DC",
+   "name": "Aquib Dar",
+   "price": 8.4,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "PBKS",
+   "name": "Priyansh Arya",
+   "price": 3.8,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "PBKS",
+   "name": "Cooper Connolly",
+   "price": 3,
+   "country": "AUS",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "PBKS",
+   "name": "Vijaykumar Vyshak",
+   "price": 1.8,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "PBKS",
+   "name": "Yash Thakur",
+   "price": 1.6,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "PBKS",
+   "name": "Yuzvendra Chahal",
+   "price": 18,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "PBKS",
+   "name": "Harpreet Brar",
+   "price": 1.5,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "PBKS",
+   "name": "Vishnu Vinod",
+   "price": 0.95,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "PBKS",
+   "name": "Musheer Khan",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "PBKS",
+   "name": "Suryansh Shedge",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "PBKS",
+   "name": "Harnoor Pannu",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "PBKS",
+   "name": "Ben Dwarshuis",
+   "price": 4.4,
+   "country": "AUS",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "PBKS",
+   "name": "Azmatullah Omarzai",
+   "price": 2.4,
+   "country": "AFG",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "CSK",
+   "name": "Gurjapneet Singh",
+   "price": 2.2,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "CSK",
+   "name": "Sarfaraz Khan",
+   "price": 0.75,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "CSK",
+   "name": "Ramakrishna Ghosh",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "CSK",
+   "name": "Shreyas Gopal",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "CSK",
+   "name": "Ayush Mhatre",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "CSK",
+   "name": "Liam Livingstone",
+   "price": 6,
+   "country": "ENG",
+   "wk": false,
+   "captain": false,
+   "via": "trade",
+   "status": "retained"
+  },
+  {
+   "team": "CSK",
+   "name": "Jack Edwards",
+   "price": 3,
+   "country": "AUS",
+   "wk": false,
+   "captain": false,
+   "via": "trade",
+   "status": "retained"
+  },
+  {
+   "team": "CSK",
+   "name": "Ruturaj Gaikwad",
+   "price": 18,
+   "country": null,
+   "wk": false,
+   "captain": true,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "CSK",
+   "name": "Sanju Samson",
+   "price": 18,
+   "country": null,
+   "wk": true,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "PBKS",
+   "name": "Nehal Wadhera",
+   "price": 4.2,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "PBKS",
+   "name": "Pyla Avinash",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "MI",
+   "name": "Rohit Sharma",
+   "price": 16.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "CSK",
+   "name": "Spencer Johnson",
+   "price": 1.5,
+   "country": "AUS",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "PBKS",
+   "name": "Pravin Dubey",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "KKR",
+   "name": "Vaibhav Arora",
+   "price": 1.8,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "KKR",
+   "name": "Varun Chakravarthy",
+   "price": 12,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "KKR",
+   "name": "Harshit Rana",
+   "price": 4,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "PBKS",
+   "name": "Vishal Nishad",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "PBKS",
+   "name": "Mitch Owen",
+   "price": 3,
+   "country": "AUS",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "PBKS",
+   "name": "Lockie Ferguson",
+   "price": 2,
+   "country": "NZ",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "KKR",
+   "name": "Manish Pandey",
+   "price": 0.75,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "KKR",
+   "name": "Prashant Solanki",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "MI",
+   "name": "Deepak Chahar",
+   "price": 9.25,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "KKR",
+   "name": "Sarthak Ranjan",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "MI",
+   "name": "AM Ghazanfar",
+   "price": 4.8,
+   "country": "AFG",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "MI",
+   "name": "Atharva Ankolekar",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "MI",
+   "name": "Mayank Markande",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "MI",
+   "name": "Danish Malewar",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "MI",
+   "name": "Mohammad Izhar",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "MI",
+   "name": "Mayank Rawat",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "MI",
+   "name": "Trent Boult",
+   "price": 12.5,
+   "country": "NZ",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "KKR",
+   "name": "Saurabh Dubey",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "KKR",
+   "name": "Tim Seifert",
+   "price": 1.5,
+   "country": "NZ",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "RR",
+   "name": "Lhuan-dre Pretorius",
+   "price": 0.3,
+   "country": "SA",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "retained"
+  },
+  {
+   "team": "LSG",
+   "name": "Sam Curran",
+   "price": 2.4,
+   "country": "ENG",
+   "wk": false,
+   "captain": false,
+   "via": "trade",
+   "status": "retained"
+  },
+  {
+   "team": "RR",
+   "name": "Mohammad Shami",
+   "price": 0.05,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "trade",
+   "status": "retained"
+  },
+  {
+   "team": "CSK",
+   "name": "MS Dhoni",
+   "price": 4,
+   "country": null,
+   "wk": true,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "CSK",
+   "name": "Aman Khan",
+   "price": 0.4,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "CSK",
+   "name": "Aakash Madhwal",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "CSK",
+   "name": "Macneil Noronha",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "CSK",
+   "name": "Kuldip Yadav",
+   "price": 0.3,
+   "country": null,
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "CSK",
+   "name": "Matt Henry",
+   "price": 2,
+   "country": "NZ",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "CSK",
+   "name": "Matthew Short",
+   "price": 1.5,
+   "country": "AUS",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "CSK",
+   "name": "Zak Foulkes",
+   "price": 0.75,
+   "country": "NZ",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  },
+  {
+   "team": "CSK",
+   "name": "Dian Forrester",
+   "price": 0.75,
+   "country": "SA",
+   "wk": false,
+   "captain": false,
+   "via": "squad",
+   "status": "released"
+  }
+ ]
+}
