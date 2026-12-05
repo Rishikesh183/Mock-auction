@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { money, playerById, teamById, teamStats, type State } from "@/lib/engine";
 import { onColor } from "@/lib/format";
 import { useAuction } from "@/lib/useAuction";
-import { memberNames, useRoster, useViewer, type Roster } from "@/lib/useViewer";
+import { teamPeople, useRoster, useViewer, type Roster } from "@/lib/useViewer";
 import { BoughtTable, RetainedList, TeamBand, TeamStatLine } from "./TeamParts";
 import { Nav, SetupNotice, Stat, TeamBadge, TopBar } from "./ui";
 
@@ -13,7 +13,6 @@ function Overview({ s, roster }: { s: State; roster: Roster | null }) {
   const top = [...s.sales].sort((a, b) => b.price - a.price).slice(0, 10);
   const unsold = s.players.filter((p) => p.status === "unsold");
   const teams = s.teams.map((team) => teamStats(s, team.id)!);
-  const maxPurse = Math.max(1, ...teams.map((t) => t.purse));
   return (
     <>
       <dl className="statline">
@@ -26,49 +25,39 @@ function Overview({ s, roster }: { s: State; roster: Roster | null }) {
       <section aria-labelledby="purses">
         <header className="sec-head">
           <h2 id="purses">Teams</h2>
-          <span>Purse left after retentions and buys</span>
+          <span>Purse left after retentions and buys · tap a team for its squad</span>
         </header>
-        <div className="table-wrap stack" role="region" aria-labelledby="purses" tabIndex={0}>
-          <table className="data standings">
-            <thead>
-              <tr>
-                <th scope="col">Team</th>
-                <th scope="col" className="r">Purse left</th>
-                <th scope="col" className="r">Spent</th>
-                <th scope="col" className="r">Squad</th>
-                <th scope="col" className="r">OS</th>
-                <th scope="col">Top buy</th>
-              </tr>
-            </thead>
-            <tbody>
-              {teams.map((t) => {
-                const best = t.squad.find((x) => !x.retained);
-                const members = memberNames(roster, t.id);
-                return (
-                  <tr key={t.id} style={{ "--c": t.color, "--on-c": onColor(t.color) } as React.CSSProperties}>
-                    <th scope="row">
-                      <Link className="team-cell" href={`/teams/${encodeURIComponent(t.id)}`}>
-                        <span className="code">{t.short}</span>
-                        <span>
-                          <span className="tname">{t.name}</span>
-                          {(members.length > 0 || t.owner) && <span className="tmembers">{members.length ? members.join(", ") : t.owner}</span>}
-                        </span>
-                      </Link>
-                    </th>
-                    <td className="r" data-label="Purse left">
-                      <b className="num purse">{money(t.remaining)}</b>
-                      <span className="bar" aria-hidden="true"><i style={{ inlineSize: `${Math.max(0, (t.remaining / maxPurse) * 100)}%` }} /></span>
-                    </td>
-                    <td className="r num" data-label="Spent">{money(t.spent)}</td>
-                    <td className="r num" data-label="Squad">{t.count}/{s.settings.maxSquad}</td>
-                    <td className="r num" data-label="OS">{t.overseas}/{s.settings.maxOverseas}</td>
-                    <td data-label="Top buy">{best ? <>{best.player.name} <span className="num muted">{money(best.price)}</span></> : <span className="muted">—</span>}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+        <ul className="tcards">
+          {teams.map((t) => {
+            const best = t.squad.find((x) => !x.retained);
+            const members = teamPeople(t, roster);
+            const used = t.purse ? Math.min(100, (t.spent / t.purse) * 100) : 0;
+            return (
+              <li key={t.id} style={{ "--c": t.color, "--on-c": onColor(t.color) } as React.CSSProperties}>
+                <Link className="tcard" href={`/teams/${encodeURIComponent(t.id)}`}>
+                  <span className="tcard-head">
+                    <span className="code">{t.short}</span>
+                    <span className="tname">{t.name}</span>
+                  </span>
+                  {members.length > 0 && <span className="tmembers">{members.join(", ")}</span>}
+                  <span className="tcard-purse">
+                    <span className="lbl">Purse left</span>
+                    <b className="num">{money(t.remaining)}</b>
+                    <span className="bar" aria-hidden="true"><i style={{ inlineSize: `${used}%` }} /></span>
+                  </span>
+                  <span className="tcard-stats">
+                    <span><span className="lbl">Spent</span><b className="num">{money(t.spent)}</b></span>
+                    <span><span className="lbl">Squad</span><b className="num">{t.count}/{s.settings.maxSquad}</b></span>
+                    <span><span className="lbl">Overseas</span><b className="num">{t.overseas}/{s.settings.maxOverseas}</b></span>
+                  </span>
+                  <span className="tcard-top">
+                    {best ? <>Top buy <b>{best.player.name}</b> <span className="num">{money(best.price)}</span></> : <span className="muted">No buys yet</span>}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
       </section>
 
       <section aria-labelledby="top">
@@ -80,7 +69,7 @@ function Overview({ s, roster }: { s: State; roster: Roster | null }) {
             {top.map((x) => {
               const t = teamById(s, x.team);
               return (
-                <li key={x.id}>
+                <li key={x.id} style={t ? ({ "--c": t.color } as React.CSSProperties) : undefined}>
                   <span className="pname">{playerById(s, x.playerId)?.name}</span>
                   {t && <TeamBadge team={t} />}
                   <b className="num">{money(x.price)}</b>
@@ -114,11 +103,11 @@ function Detail({ s, id, roster }: { s: State; id: string; roster: Roster | null
     );
   const mine = viewer?.member?.team === t.id;
   const share = mine ? "/my/share" : viewer?.admin ? `/share?team=${encodeURIComponent(t.id)}` : null;
-  const members = memberNames(roster, t.id);
+  const members = teamPeople(t, roster);
   return (
     <>
       <p><Link href="/teams" className="back">← All teams</Link></p>
-      <TeamBand t={t} members={members.length ? members : t.owner ? [t.owner] : []}>
+      <TeamBand t={t} members={members}>
         {share && <Link className="btn band-btn" href={share}>Make share post</Link>}
       </TeamBand>
       <TeamStatLine s={s} t={t} />

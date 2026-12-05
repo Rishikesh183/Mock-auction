@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { crewOf, type Team } from "./engine";
 
 export interface Viewer {
   member: { id: string; name: string; team: string } | null;
@@ -43,3 +44,10 @@ export function useRoster(): { roster: Roster | null; error: string | null } {
 }
 
 export const memberNames = (roster: Roster | null, team: string) => roster?.find((t) => t.id === team)?.members.map((m) => m.name) ?? [];
+
+/** Names to show for a team: the crew it saved (captain first, marked "(C)"), else its member logins. */
+export function teamPeople(t: Team, roster: Roster | null): string[] {
+  const crew = crewOf(t);
+  if (crew.length) return crew.map((n, i) => (i === 0 && crew.length > 1 ? `${n} (C)` : n));
+  return memberNames(roster, t.id);
+}

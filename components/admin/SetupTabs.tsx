@@ -32,7 +32,7 @@ export function TeamsTab() {
       <>
         <Field label="Team name"><input type="text" name="name" required maxLength={40} defaultValue={t.name} autoFocus /></Field>
         <Field label="Short code (e.g. MI)"><input type="text" name="short" required maxLength={6} defaultValue={t.short} /></Field>
-        <Field label="Owner / participant"><input type="text" name="owner" maxLength={40} defaultValue={t.owner} placeholder="Participant name" /></Field>
+        <Field label="Team names (captain first, commas between)"><input type="text" name="owner" maxLength={104} defaultValue={t.owner} placeholder="Captain, Name, Name, Name" /></Field>
         <Field label="Colour"><input type="color" name="color" defaultValue={t.color} /></Field>
         <Field label="Purse for the auction (lakhs, 3245 = ₹32.45 Cr)"><LakhsInput name="purse" value={t.purse} /></Field>
         <Field label="Retained players (count toward squad size & overseas, not the purse)">
@@ -63,7 +63,7 @@ export function TeamsTab() {
         <button
           className="btn"
           onClick={async () =>
-            (await confirm("Reload IPL 2027 teams?", "Replaces all teams with the 10 franchises, their retained squads and purses from the preset. Owners you typed are cleared. Only works before any sale.", "Reload")) &&
+            (await confirm("Reload IPL 2027 teams?", "Replaces all teams with the 10 franchises, their retained squads and purses from the preset. Team names you saved are cleared. Only works before any sale.", "Reload")) &&
             run({ type: "teams.loadPreset" }, "Teams reloaded.")
           }
         >
@@ -77,7 +77,7 @@ export function TeamsTab() {
         <table>
           <thead>
             <tr>
-              {["#", "Team", "Owner", "Auction purse", "Spent", "Left", "Retained", "Bought", "Squad", "OS", ""].map((x, i) => (
+              {["#", "Team", "Names", "Auction purse", "Spent", "Left", "Retained", "Bought", "Squad", "OS", ""].map((x, i) => (
                 <th key={i} className={i >= 3 && i <= 9 ? "r" : ""}>{x}</th>
               ))}
             </tr>
@@ -89,7 +89,7 @@ export function TeamsTab() {
                 <tr key={t.id}>
                   <td className="muted" data-label="Key">{i < 10 ? (i + 1) % 10 : ""}</td>
                   <th scope="row"><TeamBadge team={t} /> {t.name}</th>
-                  <td data-label="Owner">{t.owner || <span className="muted">—</span>}</td>
+                  <td data-label="Names">{t.owner || <span className="muted">—</span>}</td>
                   <td className="r num" data-label="Auction purse">{money(t.purse)}</td>
                   <td className="r num" data-label="Spent">{money(t.spent)}</td>
                   <td className="r num" data-label="Left"><b>{money(t.remaining)}</b></td>
@@ -318,7 +318,7 @@ export function SettingsTab({ onLogout }: { onLogout: () => void }) {
             {
               type: "settings.update",
               settings: {
-                title: f.get("title"), subtitle: f.get("subtitle"), watermark: f.get("watermark"),
+                title: f.get("title"), subtitle: f.get("subtitle"),
                 purse: n("purse"), minSquad: n("minSquad"), maxSquad: n("maxSquad"), maxOverseas: n("maxOverseas"),
                 incrementMode: f.get("incrementMode"), fixedIncrement: n("fixedIncrement"),
                 quickIncrements: String(f.get("quick")).split(/[,\s]+/).filter(Boolean).map(Number),
@@ -333,7 +333,6 @@ export function SettingsTab({ onLogout }: { onLogout: () => void }) {
         <div className="form-grid">
           <Field label="Auction title"><input type="text" name="title" maxLength={60} required defaultValue={st.title} /></Field>
           <Field label="Subtitle (shown under title)"><input type="text" name="subtitle" maxLength={60} defaultValue={st.subtitle} /></Field>
-          <Field label="Share-post watermark"><input type="text" name="watermark" maxLength={60} defaultValue={st.watermark} placeholder="@yourchannel · Mock Auction" /></Field>
           <Field label="Default purse (lakhs)"><input type="number" name="purse" min={1} step={1} defaultValue={st.purse} /></Field>
           <Field label="Min squad"><input type="number" name="minSquad" min={0} defaultValue={st.minSquad} /></Field>
           <Field label="Max squad"><input type="number" name="maxSquad" min={1} defaultValue={st.maxSquad} /></Field>

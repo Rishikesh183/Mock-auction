@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import type { State } from "./engine";
-import { rowsToState, type Rows } from "./rows";
+import { incrementalRowsToState, type Rows } from "./rows";
 import { browserSupabase } from "./supabaseClient";
 
 export type LiveStatus = "connecting" | "live" | "reconnecting" | "unconfigured" | "error";
@@ -140,9 +140,10 @@ export function useAuction(withLog = false) {
     };
   }, [commit, loadSnapshot, withLog]);
 
-  const derived = useMemo(() => (rows ? rowsToState(rows) : null), [rows]);
+  const [toState] = useState(incrementalRowsToState);
+  const derived = useMemo(() => (rows ? toState(rows) : null), [rows, toState]);
   // An admin action's response can be newer than the last Realtime message: show it right away.
   const state = override && (!derived || override.revision > derived.revision) ? override : derived;
 
-  return { state, status, error, adopt: setOverride, reload: () => loadSnapshot(true) };
+  return { state, status, error, adopt: setOverride, derived, reload: () => loadSnapshot(true) };
 }

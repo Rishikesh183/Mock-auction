@@ -39,7 +39,7 @@ test("every action round-trips through mock_apply exactly", async () => {
   const steps: Action[] = [
     { type: "teams.loadPreset", teams: preset.teams },
     { type: "players.import", mode: "replace", players: preset.players },
-    { type: "settings.update", settings: { title: "Test Auction", watermark: "@me" } },
+    { type: "settings.update", settings: { title: "Test Auction" } },
     { type: "team.upsert", team: { id: "mi", name: "Mumbai Indians", short: "MI", color: "#004ba0", owner: "Rishi", purse: 3260 } },
     { type: "phase", to: "live" },
     { type: "lot.open", next: true },

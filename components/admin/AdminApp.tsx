@@ -1,11 +1,14 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { Action, State } from "@/lib/engine";
+import { apply, type Action, type State } from "@/lib/engine";
 import { useAuction } from "@/lib/useAuction";
 import { SetupNotice, TopBar } from "../ui";
 import Console from "./Console";
 import { AdminCtx, Field, useDialog, useToast, type AdminApi } from "./context";
 import { PlayersTab, SettingsTab, TeamsTab } from "./SetupTabs";
+
+/** Actions whose result the browser cannot work out itself (random pick, server-side preset). */
+const SERVER_ONLY = new Set(["lot.random", "players.loadPreset", "teams.loadPreset"]);
 
 const TABS = [
   ["console", "Auction"],
@@ -84,11 +87,15 @@ function Login({ onDone, configured }: { onDone: () => void; configured: boolean
   );
 }
 
-function Console_({ state, adopt, onLogout, status }: { state: State; adopt: (s: State) => void; onLogout: () => void; status: ReturnType<typeof useAuction>["status"] }) {
+function Console_({ state, adopt, onLogout, status }: { state: State; adopt: (s: State | null) => void; onLogout: () => void; status: ReturnType<typeof useAuction>["status"] }) {
   const [tab, setTab] = useState<Tab>("console");
   const { toast, el: toastEl } = useToast();
   const dialog = useDialog();
-  const busy = useRef(false);
+  // Latest state on screen, including local guesses not yet confirmed by the server.
+  const view = useRef(state);
+  view.current = state;
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
+  const pending = useRef(0);
 
   const confirm = useCallback(
     async (title: string, message: string, okLabel = "Confirm") =>
@@ -96,39 +103,74 @@ function Console_({ state, adopt, onLogout, status }: { state: State; adopt: (s:
     [dialog],
   );
 
+  /**
+   * Runs an action at once on screen, then on the server.
+   * The rules engine is the same code the server runs, so the local result is a very
+   * good guess: show it immediately, send the action, then take the server's state.
+   * Actions go to the server one at a time in order, so fast taps are never dropped.
+   * If the server refuses, the guess is dropped and the live state shows again.
+   */
   const run = useCallback(
-    async function run(action: Action, okMsg?: string): Promise<boolean> {
-      if (busy.current) return false;
-      busy.current = true;
-      try {
-        const res = await fetch("/api/admin/action", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action }),
-        });
-        const body = await res.json().catch(() => ({ error: "Bad server response." }));
+    function run(input: Action, okMsg?: string): Promise<boolean> {
+      const base = view.current;
+      // A bid is judged against the price on screen right now (fast repeated taps).
+      const action = input.type === "bid" && "expect" in input ? { ...input, expect: base.lot?.bid ?? 0 } : input;
+      let guess: State | null = null;
+      if (!SERVER_ONLY.has(action.type)) {
+        try {
+          guess = apply(base, action, Date.now());
+        } catch {
+          guess = null; // let the server give the real answer (and message)
+        }
+      }
+      if (guess) {
+        view.current = guess;
+        adopt(guess);
+      }
+      pending.current++;
+      let reserveWarning = "";
+      const job = queue.current.then(async (): Promise<boolean> => {
+        let res: Response;
+        let body: any;
+        try {
+          res = await fetch("/api/admin/action", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action }),
+          });
+          body = await res.json().catch(() => ({ error: "Bad server response." }));
+        } catch {
+          pending.current--;
+          if (guess) adopt(null);
+          toast("Network error. Check your connection and try again.");
+          return false;
+        }
+        pending.current--;
         if (res.status === 401) {
           onLogout();
           return false;
         }
         if (!res.ok) {
+          if (guess) adopt(null);
           if (body.code === "reserve" && action.type === "bid") {
-            busy.current = false;
-            if (await confirm("Purse reserve warning", `${body.error}\n\nPlace this bid anyway?`, "Force bid")) return run({ ...action, force: true }, okMsg);
+            reserveWarning = body.error; // asked below, after this job leaves the queue
             return false;
           }
           toast(body.error ?? "Request failed.");
           return false;
         }
-        adopt(body as State);
+        // Later actions are already showing their own guesses: don't step back to this one.
+        if (pending.current === 0) adopt(body as State);
         if (okMsg) toast(okMsg, true);
         return true;
-      } catch {
-        toast("Network error. Check your connection and try again.");
-        return false;
-      } finally {
-        busy.current = false;
-      }
+      });
+      queue.current = job.catch(() => false);
+      return job.then(async (ok) => {
+        if (!reserveWarning) return ok;
+        return (await confirm("Purse reserve warning", `${reserveWarning}
+
+Place this bid anyway?`, "Force bid")) && run({ ...action, force: true }, okMsg);
+      });
     },
     [adopt, confirm, onLogout, toast],
   );

@@ -109,6 +109,38 @@ export function rowsToState(rows: Rows): State {
   };
 }
 
+/**
+ * rowsToState for a live page: a Realtime change replaces one row list (one bid only
+ * touches the lot row), so lists that did not change keep their converted copy. That
+ * keeps a bid from re-sorting 600 players and lets React skip unchanged parts.
+ */
+export function incrementalRowsToState() {
+  const memo = new Map<unknown, unknown>();
+  let last = new Map<unknown, unknown>();
+  const reuse = <R, T>(rowsList: R, convert: (r: R) => T): T => {
+    const hit = last.get(rowsList) as T | undefined;
+    const out = hit ?? convert(rowsList);
+    memo.set(rowsList, out);
+    return out;
+  };
+  return (rows: Rows): State => {
+    memo.clear();
+    const state: State = {
+      revision: rows.meta.revision,
+      phase: rows.meta.phase,
+      settings: reuse(rows.meta.settings, (st) => ({ ...DEFAULT_SETTINGS, ...(st ?? {}) })),
+      lastEvent: rows.meta.last_event,
+      lot: reuse(rows.lot, lotFromRow),
+      teams: reuse(rows.teams, (l) => [...l].sort(bySort).map(teamFromRow)),
+      players: reuse(rows.players, (l) => [...l].sort(bySort).map(playerFromRow)),
+      sales: reuse(rows.sales, (l) => [...l].sort(byAt).map(saleFromRow)),
+      log: reuse(rows.log, (l) => [...l].sort(byAt).map(logFromRow)),
+    };
+    last = new Map(memo);
+    return state;
+  };
+}
+
 const teamRow = (t: Team, sort: number, rev: number): TeamRow => ({
   id: t.id, rev, sort, short: t.short, name: t.name, color: t.color, owner: t.owner, purse: t.purse, retained: t.retained,
 });

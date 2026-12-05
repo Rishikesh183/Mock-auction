@@ -1,9 +1,22 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { money, playerById, teamById, teamStats, type AuctionEvent, type State } from "@/lib/engine";
-import { initials } from "@/lib/format";
+import {
+  money,
+  playerById,
+  teamById,
+  teamStats,
+  type AuctionEvent,
+  type State,
+} from "@/lib/engine";
+import { onColor } from "@/lib/format";
 import { useAuction } from "@/lib/useAuction";
-import { Nav, PlayerTags, SetupNotice, TeamBadge, teamVars, TopBar } from "./ui";
+import { FollowButton, PROMPT_EVENT } from "./Follow";
+import { Nav, PlayerTags, SetupNotice, teamVars, TopBar } from "./ui";
+
+const leadVars = (color?: string) =>
+  color
+    ? ({ "--lead": color, "--on-lead": onColor(color) } as React.CSSProperties)
+    : undefined;
 
 function Stage({ s, stamp }: { s: State; stamp: AuctionEvent | null }) {
   const lot = s.lot;
@@ -12,54 +25,92 @@ function Stage({ s, stamp }: { s: State; stamp: AuctionEvent | null }) {
     const last = s.sales.at(-1);
     const lastP = last && playerById(s, last.playerId);
     const lastT = last && teamById(s, last.team);
-    const head = s.phase === "done" ? "Auction complete" : s.phase === "setup" ? "Starting soon" : s.phase === "paused" ? "Short break" : "Next player coming up";
+    const head =
+      s.phase === "done"
+        ? "Auction complete"
+        : s.phase === "setup"
+          ? "Starting soon"
+          : s.phase === "paused"
+            ? "Coming soon"
+            : "Next player coming up";
     return (
-      <section className="stage" aria-label="Player on the block">
-        <div className="waiting">
-          <span className="set-line">{s.settings.title}</span>
-          <b>{head}</b>
-          {lastP && lastT && (
-            <p>
-              Last sold: <strong>{lastP.name}</strong> → <TeamBadge team={lastT} /> for <strong className="num">{money(last.price)}</strong>
-            </p>
-          )}
-        </div>
+      <section
+        className="stage idle"
+        aria-label="Player on the block"
+        style={leadVars(lastT?.color)}
+      >
+        <p className="kicker">{s.settings.title}</p>
+        <h1 className="p-name">{head}</h1>
+        {lastP && lastT && last && (
+          <div className="slab">
+            <span className="slab-label">Last sold</span>
+            <span className="slab-player">{lastP.name}</span>
+            <b className="num">{money(last.price)}</b>
+            <span className="slab-team">{lastT.short}</span>
+          </div>
+        )}
         {stampEl}
       </section>
     );
   }
   const p = playerById(s, lot.playerId)!;
   const leader = teamById(s, lot.leader);
-  const facts = [p.style, p.age ? `Age ${p.age}` : "", p.originalTeam ? `IPL 2026: ${p.originalTeam}` : "", `Base ${money(p.base)}`].filter(Boolean);
+  const facts = [
+    p.country,
+    p.role,
+    p.style,
+    p.age ? `Age ${p.age}` : "",
+    p.capped,
+    p.originalTeam ? `IPL 2026: ${p.originalTeam}` : "",
+  ].filter(Boolean);
   return (
-    <section className="stage" aria-label="Player on the block" style={leader ? ({ "--lead": leader.color } as React.CSSProperties) : undefined}>
-      {lot.call && <div className="call" role="status">{lot.call === "once" ? "Going once" : "Going twice"}</div>}
-      <div className="stage-grid">
-        <div className="monogram" aria-hidden="true">{initials(p.name)}</div>
-        <div>
-          <p className="set-line">{[p.sr ? `Lot #${p.sr}` : "", p.set].filter(Boolean).join(" · ")}</p>
-          <h1 className="p-name">{p.name}</h1>
-          <p className="p-meta">
-            {p.country}
-            <PlayerTags p={p} />
-            {p.capped && <span className="tag">{p.capped}</span>}
-          </p>
-          <p className="p-facts">{facts.join("  ·  ")}</p>
-          <div className="bid-block">
-            <p className="bid-label">{lot.bid ? "Current bid" : "Base price"}</p>
-            <p key={lot.bid} className={`bid-amount num ${lot.bid ? "bump" : ""}`}>{money(lot.bid || p.base)}</p>
-            <div className="leader">
-              {leader ? (
-                <>
-                  <TeamBadge team={leader} size="lg" />
-                  <span>{leader.name}</span>
-                </>
-              ) : (
-                <span className="muted">Waiting for the first bid</span>
-              )}
-            </div>
-          </div>
+    <section
+      className={`stage ${leader ? "has-lead" : ""}`}
+      aria-label="Player on the block"
+      style={leadVars(leader?.color)}
+    >
+      {leader && (
+        <span className="ghost-code" aria-hidden="true">
+          {leader.short}
+        </span>
+      )}
+      {lot.call && (
+        <div className="call" role="status">
+          {lot.call === "once" ? "Going once" : "Going twice"}
         </div>
+      )}
+      <p className="kicker">
+        {[p.sr ? `Lot ${p.sr}` : "", p.set].filter(Boolean).join("  ·  ")}
+        <PlayerTags p={p} />
+      </p>
+      <h1 className="p-name">{p.name}</h1>
+      <p className="p-facts">{facts.join("  ·  ")}</p>
+      <p className="base">
+        Base price <b className="num">{money(p.base)}</b>
+        {lot.history.length > 0 && (
+          <>
+            {" "}
+            · {lot.history.length} bid{lot.history.length === 1 ? "" : "s"}
+          </>
+        )}
+      </p>
+      <div className={`slab ${leader ? "" : "empty"}`}>
+        <span className="slab-label">
+          {leader ? "Current bid" : "Opening at"}
+        </span>
+        <b key={lot.bid} className={`num bid ${lot.bid ? "bump" : ""}`}>
+          {money(lot.bid || p.base)}
+        </b>
+        {leader ? (
+          <span className="slab-team">
+            <span className="code">{leader.short}</span>
+            <span className="tname">{leader.name}</span>
+          </span>
+        ) : (
+          <span className="slab-team">
+            <span className="tname">Waiting for the first bid</span>
+          </span>
+        )}
       </div>
       {stampEl}
     </section>
@@ -88,7 +139,8 @@ function announcement(s: State, ev: AuctionEvent): string {
   const t = teamById(s, ev.team);
   if (ev.type === "lot" && p) return `${p.name} is up. Base ${money(p.base)}.`;
   if (ev.type === "bid" && t) return `${t.short} bids ${money(ev.amount)}.`;
-  if (ev.type === "sold" && p && t) return `Sold: ${p.name} to ${t.name} for ${money(ev.price)}.`;
+  if (ev.type === "sold" && p && t)
+    return `Sold: ${p.name} to ${t.name} for ${money(ev.price)}.`;
   if (ev.type === "unsold" && p) return `${p.name} unsold.`;
   return "";
 }
@@ -101,7 +153,10 @@ export default function LiveBoard() {
 
   useEffect(() => {
     // ?obs = transparent background for an OBS browser source
-    document.body.classList.toggle("obs", new URLSearchParams(location.search).has("obs"));
+    document.body.classList.toggle(
+      "obs",
+      new URLSearchParams(location.search).has("obs"),
+    );
   }, []);
 
   const evId = s?.lastEvent?.id;
@@ -124,54 +179,121 @@ export default function LiveBoard() {
     return () => clearTimeout(t);
   }, [stamp]);
 
+  // Watched the auction finish live: offer the Cricmawa card once (never on a page that loads already done).
+  const phase = s?.phase;
+  const lastPhase = useRef(phase);
+  useEffect(() => {
+    if (lastPhase.current && lastPhase.current !== "done" && phase === "done") {
+      const t = setTimeout(
+        () => window.dispatchEvent(new Event(PROMPT_EVENT)),
+        5000,
+      );
+      lastPhase.current = phase;
+      return () => clearTimeout(t);
+    }
+    lastPhase.current = phase;
+  }, [phase]);
+
   useEffect(() => {
     if (s) document.title = `${s.settings.title} — Live`;
   }, [s?.settings.title]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const header = (
-    <TopBar title={s?.settings.title} subtitle={s?.settings.subtitle} phase={s?.phase} status={status}>
+    <TopBar
+      title={s?.settings.title}
+      subtitle={s?.settings.subtitle}
+      phase={s?.phase}
+      status={status}
+    >
       <Nav active="/" />
     </TopBar>
   );
-  if (!s) return <>{header}<SetupNotice status={status} error={error} /></>;
+  if (!s)
+    return (
+      <>
+        {header}
+        <SetupNotice status={status} error={error} />
+      </>
+    );
 
-  const hist = s.lot ? [...s.lot.history].reverse().slice(0, 12) : [];
-  const recent = s.sales.slice(-8).reverse();
+  const hist = s.lot ? [...s.lot.history].reverse().slice(0, 10) : [];
+  const recent = s.sales.slice(-6).reverse();
   const spent = s.sales.reduce((n, x) => n + x.price, 0);
+  const unsold = s.players.filter((p) => p.status === "unsold").length;
+  const pool = s.players.filter((p) => p.status === "available").length;
   return (
     <>
       {header}
-      <main className="board">
+      <main className="live-board">
+        <div className="ribbon-row">
+          <dl className="ribbon" aria-label="Auction so far">
+            <div>
+              <dt>Sold</dt>
+              <dd className="num">{s.sales.length}</dd>
+            </div>
+            <div>
+              <dt>Spent</dt>
+              <dd className="num">{money(spent)}</dd>
+            </div>
+            <div>
+              <dt>Unsold</dt>
+              <dd className="num">{unsold}</dd>
+            </div>
+            <div>
+              <dt>In pool</dt>
+              <dd className="num">{pool}</dd>
+            </div>
+          </dl>
+          <FollowButton />
+        </div>
         <Stage s={s} stamp={stamp} />
-        <aside className="side" aria-label="Auction details">
-          <section className="panel">
-            <h2>Bids</h2>
+        <aside className="live-side" aria-label="Bids and sales">
+          <section aria-labelledby="bids-h">
+            <h2 id="bids-h" className="side-h">
+              Bids
+            </h2>
             {hist.length ? (
-              <ol className="history">
+              <ol className="ladder">
                 {hist.map((b, i) => {
                   const t = teamById(s, b.team);
+                  const prev = s.lot!.history[s.lot!.history.length - 2 - i];
                   return (
-                    <li key={`${b.at}-${i}`}>
-                      {t ? <TeamBadge team={t} /> : "?"}
-                      <span className="num">{money(b.amount)}</span>
+                    <li
+                      key={`${b.at}-${i}`}
+                      style={t ? teamVars(t.color) : undefined}
+                      className={i === 0 ? "top" : ""}
+                    >
+                      <span className="code">{t?.short ?? "?"}</span>
+                      <b className="num">{money(b.amount)}</b>
+                      <span className="num up">
+                        {prev
+                          ? `+${money(b.amount - prev.amount).replace("₹", "")}`
+                          : "open"}
+                      </span>
                     </li>
                   );
                 })}
               </ol>
             ) : (
-              <p className="muted small">{s.lot ? "No bids yet." : "Bids appear here."}</p>
+              <p className="muted small">
+                {s.lot ? "No bids yet." : "Bids appear here."}
+              </p>
             )}
           </section>
-          <section className="panel">
-            <h2>Recently sold</h2>
+          <section aria-labelledby="sold-h">
+            <h2 id="sold-h" className="side-h">
+              Just sold
+            </h2>
             {recent.length ? (
-              <ul className="sales-list">
+              <ul className="sold-list">
                 {recent.map((x) => {
                   const t = teamById(s, x.team);
                   return (
-                    <li key={x.id}>
-                      {t ? <TeamBadge team={t} /> : <span />}
-                      <span>{playerById(s, x.playerId)?.name ?? "?"}</span>
+                    <li key={x.id} style={t ? teamVars(t.color) : undefined}>
+                      <span className="code">{t?.short ?? "?"}</span>
+                      <span className="pname">
+                        {playerById(s, x.playerId)?.name ?? "?"}
+                      </span>
                       <b className="num">{money(x.price)}</b>
                     </li>
                   );
@@ -181,32 +303,38 @@ export default function LiveBoard() {
               <p className="muted small">No sales yet.</p>
             )}
           </section>
-          <section className="panel">
-            <h2>Auction</h2>
-            <div className="stats">
-              <div><span>Sold</span><b>{s.sales.length}</b></div>
-              <div><span>Spent</span><b>{money(spent)}</b></div>
-              <div><span>In pool</span><b>{s.players.filter((p) => p.status === "available").length}</b></div>
-            </div>
-          </section>
         </aside>
-        <ul className="strip" aria-label="Team purses">
+        <ul className="purses" aria-label="Team purses">
           {s.teams.map((team) => {
             const t = teamStats(s, team.id)!;
             const leading = s.lot?.leader === t.id;
             return (
-              <li key={t.id} className={leading ? "leading" : ""} style={teamVars(t.color)}>
-                <div className="who">
-                  <TeamBadge team={t} />
-                  {leading ? <span className="flag">▲ Leading</span> : <span>{t.count} players</span>}
-                </div>
-                <b>{money(t.remaining)}</b>
+              <li
+                key={t.id}
+                className={leading ? "leading" : ""}
+                style={teamVars(t.color)}
+              >
+                <span className="code">{t.short}</span>
+                {leading && <span className="flag">Bidding</span>}
+                <b className="num">{money(t.remaining)}</b>
+                <span className="sq num">
+                  {t.count}/{s.settings.maxSquad} · {t.overseas} OS
+                </span>
+                <span className="fill" aria-hidden="true">
+                  <i
+                    style={{
+                      inlineSize: `${Math.min(100, (t.count / s.settings.maxSquad) * 100)}%`,
+                    }}
+                  />
+                </span>
               </li>
             );
           })}
         </ul>
       </main>
-      <div className="sr-only" aria-live="polite">{said}</div>
+      <div className="sr-only" aria-live="polite">
+        {said}
+      </div>
     </>
   );
 }

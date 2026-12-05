@@ -267,3 +267,7 @@ begin
     end loop;
   end if;
 end $$;
+
+-- 2026-12-05: the "watermark" setting was removed (the share card now has a fixed,
+-- removable "Made at Cricmawa Mock Auction" credit). Drop the stale key. Idempotent.
+update mock_meta set settings = settings - 'watermark' where settings ? 'watermark';

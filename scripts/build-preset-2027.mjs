@@ -47,9 +47,20 @@ const players = list.map((p) => ({
   base: p.reserve,
 }));
 
+// Players released after the tracker snapshot was taken: the snapshot already marks them
+// "released" (so they are not retained) but its purse does not include their money yet.
+// PBKS released Marco Jansen (₹7 Cr) — user, 2026-12-05. PBKS: 18.6 → 25.6 Cr.
+const RELEASED_REFUND = { PBKS: [{ name: "Marco Jansen", cr: 7 }] };
+
 const teams = TEAMS.map((t) => {
-  const purse = tracker.teams.find((x) => x.team_code === t.code)?.purse;
+  let purse = tracker.teams.find((x) => x.team_code === t.code)?.purse;
   if (purse == null) throw new Error(`No purse for ${t.code}`);
+  for (const r of RELEASED_REFUND[t.code] ?? []) {
+    const p = tracker.players.find((x) => x.team === t.code && key(x.name) === key(r.name));
+    if (!p || p.status !== "released" || Number(p.price) !== r.cr) throw new Error(`Check the refund for ${r.name} (${t.code})`);
+    purse = Number(purse) + r.cr;
+    notes.push(`${r.name} released by ${t.code}: ₹${r.cr} Cr added to the purse.`);
+  }
   const retained = tracker.players
     .filter((p) => p.team === t.code && p.status === "retained")
     .filter((p) => {

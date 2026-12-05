@@ -29,19 +29,39 @@ export async function loadState(): Promise<State> {
   return rowsToState(await loadRows());
 }
 
+// Last state this server instance wrote or read. Reusing it skips reading all six
+// tables before every action. It is only a guess: mock_apply() refuses the write if
+// the database has moved on (another instance, another admin), and then we re-read.
+let cached: State | null = null;
+
 /**
- * Runs one admin action: read → apply rules → write only the changed rows in one
- * transaction (mock_apply). If another admin action committed first, re-read and
- * re-apply; bids carry `expect`, so a bid made against an outdated price is rejected
- * by the rules rather than silently applied twice.
+ * Runs one admin action: read (or reuse the cached state) → apply rules → write only
+ * the changed rows in one transaction (mock_apply). If another admin action committed
+ * first, re-read and re-apply; bids carry `expect`, so a bid made against an outdated
+ * price is rejected by the rules rather than silently applied twice.
  */
 export async function runAction(action: Action): Promise<State> {
   const db = serverSupabase();
   for (let attempt = 0; attempt < 3; attempt++) {
-    const before = await loadState();
-    const after = apply(before, action, Date.now());
+    const fromCache = attempt === 0 && cached !== null;
+    const before = fromCache ? cached! : await loadState();
+    let after: State;
+    try {
+      after = apply(before, action, Date.now());
+    } catch (e) {
+      // The cache may be behind the database: judge the action on fresh data before refusing it.
+      if (fromCache && e instanceof AuctionError) {
+        cached = null;
+        continue;
+      }
+      throw e;
+    }
     const { error } = await db.rpc("mock_apply", { p_expected: before.revision, p_ops: stateToOps(before, after) });
-    if (!error) return after;
+    if (!error) {
+      cached = after;
+      return after;
+    }
+    cached = null;
     if (!/stale revision/.test(error.message)) throw new Error(`Database write failed: ${error.message}`);
   }
   throw new AuctionError("The auction is busy (several changes at once). Try again.", 409);

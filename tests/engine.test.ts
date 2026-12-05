@@ -153,7 +153,9 @@ test("2027 preset matches the verified auction list and tracker purses", () => {
   assert.equal(new Set(real.players.map((p) => p.id)).size, 282, "unique ids");
   for (const t of real.teams) {
     const tr = tracker.teams.find((x) => x.team_code === t.code);
-    assert.equal(t.purse, Math.round(tr.purse * 100), t.code);
+    // PBKS released Marco Jansen (₹7 Cr) after the tracker snapshot: purse 18.6 → 25.6 Cr.
+    const refund = t.code === "PBKS" ? 700 : 0;
+    assert.equal(t.purse, Math.round(tr.purse * 100) + refund, t.code);
     const want = tracker.players.filter((p) => p.team === t.code && p.status === "retained" && p.name !== "Himmat Singh");
     assert.deepEqual(t.retained.map((r) => r.name).sort(), want.map((p) => p.name).sort(), t.code);
   }
@@ -187,4 +189,63 @@ test("maxBid: purse left minus reserve for the open slots, 0 when the squad is f
   const full = { ...s, teams: s.teams.map((t) => (t.id === "mi" ? { ...t, retained: Array.from({ length: 25 }, (_, i) => ({ name: `P${i}`, price: 30, country: "India", overseas: false, keeper: false, traded: false })) } : t)) };
   assert.equal(maxBid(full, "mi"), 0);
   assert.equal(maxBid(s, "nope"), 0);
+});
+
+test("unsold players can go back to the pool, one or all", () => {
+  let s = fresh();
+  for (const id of ["ben-stokes", "rachin-ravindra"]) {
+    s = apply(s, { type: "lot.open", playerId: id }, 2);
+    s = apply(s, { type: "lot.unsold" }, 3);
+  }
+  s = apply(s, { type: "player.status", id: "ben-stokes", status: "available" }, 4);
+  assert.equal(s.players.find((p) => p.id === "ben-stokes").status, "available");
+  assert.match(s.log.at(-1).message, /Unsold reverted: Ben Stokes/);
+  s = apply(s, { type: "unsold.toPool" }, 5);
+  assert.equal(s.players.filter((p) => p.status === "unsold").length, 0);
+  rejects(() => apply(s, { type: "unsold.toPool" }, 6), /No unsold/);
+});
+
+test("team crew names: captain first, at most 4, no commas", async () => {
+  const { crewOf } = await import("../lib/engine");
+  let s = fresh();
+  s = apply(s, { type: "team.crew", id: "csk", names: [" Rishi ", "Ankit", "", "Sai"] }, 2);
+  assert.equal(s.teams.find((t) => t.id === "csk").owner, "Rishi, Ankit, Sai");
+  assert.deepEqual(crewOf(s.teams.find((t) => t.id === "csk")), ["Rishi", "Ankit", "Sai"]);
+  rejects(() => apply(s, { type: "team.crew", id: "csk", names: ["a", "b", "c", "d", "e"] }, 3), /At most 4/);
+  rejects(() => apply(s, { type: "team.crew", id: "csk", names: ["a,b"] }, 3), /commas/);
+  rejects(() => apply(s, { type: "team.crew", id: "csk", names: ["x".repeat(25)] }, 3), /at most 24/);
+  rejects(() => apply(s, { type: "team.crew", id: "nope", names: [] }, 3), /Team not found/);
+});
+
+test("zip: valid stored archive (CRC and offsets)", async () => {
+  const { zip, crc32 } = await import("../lib/zip");
+  assert.equal(crc32(new TextEncoder().encode("123456789")), 0xcbf43926); // standard check value
+  const a = new TextEncoder().encode("hello");
+  const out = zip([{ name: "a.txt", data: a }, { name: "b.txt", data: new Uint8Array([1, 2, 3]) }]);
+  const v = new DataView(out.buffer);
+  assert.equal(v.getUint32(0, true), 0x04034b50);
+  const end = out.length - 22;
+  assert.equal(v.getUint32(end, true), 0x06054b50);
+  assert.equal(v.getUint16(end + 10, true), 2); // two files
+  const cdOffset = v.getUint32(end + 16, true);
+  assert.equal(v.getUint32(cdOffset, true), 0x02014b50);
+});
+
+test("incremental state: unchanged lists are reused between updates", async () => {
+  const { incrementalRowsToState } = await import("../lib/rows");
+  const toState = incrementalRowsToState();
+  const rows = {
+    meta: { id: 1, revision: 1, phase: "live", settings: null, last_event: null },
+    lot: { id: 1, rev: 1, player_id: null, bid: 0, leader: null, history: [], call: null, opened_at: null },
+    teams: [{ id: "t", rev: 1, sort: 0, short: "T", name: "T", color: "#ffffff", owner: "", purse: 100, retained: [] }],
+    players: [{ id: "p", rev: 1, sort: 0, sr: 1, name: "P", country: "", role: "", overseas: false, keeper: false, original_team: "", set_label: "", base: 20, capped: "", style: "", age: null, status: "available" }],
+    sales: [],
+    log: [],
+  };
+  const a = toState(rows);
+  const b = toState({ ...rows, meta: { ...rows.meta, revision: 2 }, lot: { ...rows.lot, rev: 2, player_id: "p" } });
+  assert.equal(b.players, a.players); // same array: React can skip the player list
+  assert.equal(b.teams, a.teams);
+  assert.notEqual(b.lot, a.lot);
+  assert.equal(b.lot.playerId, "p");
 });

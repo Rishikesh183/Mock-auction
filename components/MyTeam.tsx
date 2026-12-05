@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { bidAmount, maxBid, money, playerById, teamById, teamStats, type State } from "@/lib/engine";
 import { PHASE_LABEL } from "@/lib/format";
 import { useAuction } from "@/lib/useAuction";
-import { memberNames, useRoster } from "@/lib/useViewer";
+import { teamPeople, useRoster } from "@/lib/useViewer";
 import { BoughtTable, RetainedList, TeamBand, TeamStatLine } from "./TeamParts";
 import { Nav, PlayerTags, SetupNotice, TeamBadge, teamVars, TopBar } from "./ui";
 
@@ -90,7 +90,7 @@ export default function MyTeam({ me }: { me: Me }) {
       </>
     );
 
-  const mates = memberNames(roster, t.id);
+  const mates = teamPeople(t, roster);
   return (
     <>
       {header}

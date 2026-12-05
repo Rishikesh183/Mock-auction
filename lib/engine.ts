@@ -17,7 +17,6 @@ export interface Settings {
   quickIncrements: number[];
   enforceReserve: boolean;
   reservePerSlot: number;
-  watermark: string;
 }
 
 export interface Retained {
@@ -133,8 +132,14 @@ export const DEFAULT_SETTINGS: Settings = Object.freeze({
   quickIncrements: [5, 10, 20, 25, 50, 100],
   enforceReserve: true,
   reservePerSlot: 30,
-  watermark: "Made at Mock Auction",
 }) as Settings;
+
+/** Team owner field: the team's crew, "Captain, Name, Name, Name" (captain first). */
+export const CREW_MAX = 4;
+export const CREW_NAME_MAX = 24;
+const OWNER_MAX = CREW_MAX * (CREW_NAME_MAX + 2);
+export const crewOf = (t: Pick<Team, "owner"> | undefined) =>
+  (t?.owner ?? "").split(",").map((x) => x.trim()).filter(Boolean).slice(0, CREW_MAX);
 
 export class AuctionError extends Error {
   status: number;
@@ -359,7 +364,6 @@ function cleanSettings(input: Record<string, unknown>, current: Settings): Setti
   const s = { ...current };
   if ("title" in input) s.title = text(input.title, "Auction title", 60);
   if ("subtitle" in input) s.subtitle = text(input.subtitle, "Subtitle", 60, false);
-  if ("watermark" in input) s.watermark = text(input.watermark, "Watermark", 60, false);
   if ("purse" in input) s.purse = lakhs(input.purse, "Purse");
   if ("minSquad" in input) s.minSquad = lakhs(input.minSquad, "Minimum squad", 0);
   if ("maxSquad" in input) s.maxSquad = lakhs(input.maxSquad, "Maximum squad");
@@ -434,7 +438,7 @@ export function apply(input: State, action: Action, now = Date.now(), rng: () =>
         name,
         short,
         color: String(t.color).toLowerCase(),
-        owner: text(t.owner ?? "", "Owner", 40, false),
+        owner: text(t.owner ?? "", "Owner", OWNER_MAX, false),
         purse,
       };
       if (Array.isArray(t.retained)) {
@@ -679,7 +683,32 @@ export function apply(input: State, action: Action, now = Date.now(), rng: () =>
       fail(!p, "Player not found.", 404);
       fail(!["available", "unsold"].includes(a.status) || p!.status === "sold", "Only available/unsold can be switched.", 400);
       fail(lot?.playerId === p!.id, `${p!.name} is up for auction.`);
+      if (p!.status !== a.status) {
+        log(a.status === "available" ? `Unsold reverted: ${p!.name} back in the pool.` : `${p!.name} marked unsold.`);
+        event(a.status === "available" ? "revert" : "unsold", { playerId: p!.id });
+      }
       p!.status = a.status;
+      break;
+    }
+
+    case "unsold.toPool": {
+      const list = state.players.filter((p) => p.status === "unsold");
+      fail(!list.length, "No unsold players.");
+      for (const p of list) p.status = "available";
+      log(`${list.length} unsold player${list.length === 1 ? "" : "s"} back in the pool.`);
+      event("revert");
+      break;
+    }
+
+    case "team.crew": {
+      // The names a team shows on its share post: captain first, up to 4 people.
+      const t = teamById(state, a.id);
+      fail(!t, "Team not found.", 404);
+      fail(!Array.isArray(a.names), "Names are invalid.", 400);
+      const names = (a.names as unknown[]).map((n, i) => text(n ?? "", `Name ${i + 1}`, CREW_NAME_MAX, false)).filter(Boolean);
+      fail(names.length > CREW_MAX, `At most ${CREW_MAX} names.`, 400);
+      fail(names.some((n) => n.includes(",")), "Names cannot contain commas.", 400);
+      t!.owner = names.join(", ");
       break;
     }
 

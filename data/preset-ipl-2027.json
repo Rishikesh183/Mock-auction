@@ -3,6 +3,7 @@
  "note": "Auction pool = official TATA IPL 2027 auction list (3 Dec 2026), reserve prices in lakhs. Teams = retained squads and purse left from auction-tracker.",
  "trackerFetchedAt": "2026-12-03T17:12:31.112Z",
  "notes": [
+  "Marco Jansen released by PBKS: ₹7 Cr added to the purse.",
   "Himmat Singh (LSG) is retained in the tracker but is #32 on the official auction list: kept in the auction pool, left out of LSG's retained squad."
  ],
  "teams": [
@@ -946,7 +947,7 @@
    "code": "PBKS",
    "name": "Punjab Kings",
    "color": "#dd1f2d",
-   "purse": 1860,
+   "purse": 2560,
    "retained": [
     {
      "name": "Prabhsimran Singh",
