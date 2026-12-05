@@ -2,7 +2,7 @@ import type { NextRequest } from "next/server";
 import { json, sameOrigin } from "@/lib/adminAuth";
 import { AuctionError } from "@/lib/engine";
 import { rateLimited } from "@/lib/session";
-import { runAction } from "@/lib/store";
+import { DbError, runAction } from "@/lib/store";
 import { currentMember } from "@/lib/teamAuth";
 
 export const dynamic = "force-dynamic";
@@ -21,6 +21,7 @@ export async function POST(req: NextRequest) {
     return json({ ok: true });
   } catch (e) {
     if (e instanceof AuctionError) return json({ error: e.message }, e.status);
+    if (e instanceof DbError) return json({ error: "The database is not answering. Try again in a minute." }, 503);
     console.error(e);
     return json({ error: "Could not save the names. Try again." }, 500);
   }

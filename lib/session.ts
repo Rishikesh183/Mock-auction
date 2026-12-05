@@ -117,3 +117,25 @@ export function rateLimited(ip: string, bucket: string, max = 10, windowMs = 10 
   a.n += 1;
   return a.n > max;
 }
+
+/**
+ * Token bucket per key (per server instance): `capacity` requests at once, refilled at
+ * `perSecond`. Returns 0 when allowed, else the seconds to wait. Used for bids, where
+ * a short burst (a nervous double tap) is fine but a held-down key or a script is not.
+ */
+const buckets = new Map<string, { tokens: number; at: number }>();
+export function takeToken(key: string, capacity: number, perSecond: number, now = Date.now()): number {
+  let b = buckets.get(key);
+  if (!b) {
+    if (buckets.size > 20_000) buckets.clear(); // memory guard against key spraying
+    b = { tokens: capacity, at: now };
+    buckets.set(key, b);
+  }
+  b.tokens = Math.min(capacity, b.tokens + ((now - b.at) / 1000) * perSecond);
+  b.at = now;
+  if (b.tokens >= 1) {
+    b.tokens -= 1;
+    return 0;
+  }
+  return Math.ceil((1 - b.tokens) / perSecond);
+}

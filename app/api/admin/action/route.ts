@@ -1,7 +1,8 @@
-import type { NextRequest } from "next/server";
+import { after, type NextRequest } from "next/server";
 import { isAdmin, json, sameOrigin } from "@/lib/adminAuth";
 import { AuctionError, type Action } from "@/lib/engine";
-import { runAction } from "@/lib/store";
+import { syncSheet } from "@/lib/sheets";
+import { DbError, runAction } from "@/lib/store";
 import preset from "@/data/preset-ipl-2027.json";
 
 export const dynamic = "force-dynamic";
@@ -16,9 +17,15 @@ export async function POST(req: NextRequest) {
   if (action.type === "players.loadPreset") action = { type: "players.import", mode: action.mode, players: preset.players };
   else if (action.type === "teams.loadPreset") action = { type: "teams.loadPreset", teams: preset.teams };
   try {
-    return json(await runAction(action));
+    const s = await runAction(action);
+    after(() => syncSheet(s));
+    return json(s);
   } catch (e) {
     if (e instanceof AuctionError) return json({ error: e.message, code: e.code }, e.status);
+    if (e instanceof DbError) {
+      console.error(e.message);
+      return json({ error: `${e.message}`, code: "db" }, 503);
+    }
     console.error(e);
     return json({ error: (e as Error).message || "Server error." }, 500);
   }

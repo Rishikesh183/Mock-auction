@@ -4,6 +4,7 @@ import { money, teamById, teamStats, type Player, type Team } from "@/lib/engine
 import { PlayerTags, TeamBadge } from "../ui";
 import { Field, LakhsInput, useAdmin } from "./context";
 import { MembersPanel } from "./Members";
+import { BackupPanel, BiddingPanel } from "./Backup";
 
 // ====================== TEAMS ======================
 const retainedText = (t?: Team) =>
@@ -364,6 +365,8 @@ export function SettingsTab({ onLogout }: { onLogout: () => void }) {
           </button>
         </div>
       </form>
+      <BiddingPanel />
+      <BackupPanel />
       <div className="panel" style={{ display: "grid", gap: 10 }}>
         <h2>Links to share</h2>
         {link("/", "Live board", "Share with viewers / capture in your stream.")}

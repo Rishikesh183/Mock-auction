@@ -6,6 +6,7 @@ import { SetupNotice, TopBar } from "../ui";
 import Console from "./Console";
 import { AdminCtx, Field, useDialog, useToast, type AdminApi } from "./context";
 import { PlayersTab, SettingsTab, TeamsTab } from "./SetupTabs";
+import { useLocalBackup } from "./Backup";
 
 /** Actions whose result the browser cannot work out itself (random pick, server-side preset). */
 const SERVER_ONLY = new Set(["lot.random", "players.loadPreset", "teams.loadPreset"]);
@@ -89,6 +90,7 @@ function Login({ onDone, configured }: { onDone: () => void; configured: boolean
 
 function Console_({ state, adopt, onLogout, status }: { state: State; adopt: (s: State | null) => void; onLogout: () => void; status: ReturnType<typeof useAuction>["status"] }) {
   const [tab, setTab] = useState<Tab>("console");
+  useLocalBackup(state);
   const { toast, el: toastEl } = useToast();
   const dialog = useDialog();
   // Latest state on screen, including local guesses not yet confirmed by the server.
@@ -192,6 +194,11 @@ Place this bid anyway?`, "Force bid")) && run({ ...action, force: true }, okMsg)
           <a href="/teams" target="_blank" rel="noreferrer">Teams ↗</a>
         </nav>
       </TopBar>
+      {state.outdated && (
+        <p className="banner-warn" role="alert">
+          The database needs the latest supabase/schema.sql (team bidding, drop-outs, faster live updates). Open the Supabase SQL editor, paste the file, Run. Safe to re-run.
+        </p>
+      )}
       <Tabs tab={tab} setTab={setTab} />
       {/* The console stays mounted so its filters and selection survive tab switches. */}
       <div role="tabpanel" id="panel-console" aria-labelledby="tab-console" hidden={tab !== "console"}>

@@ -1,7 +1,15 @@
 import "server-only";
-import { AuctionError, apply, type Action, type State } from "./engine";
-import { rowsToState, stateToOps, type Rows } from "./rows";
+import type { State } from "./engine";
+import { rowsToState, type Rows } from "./rows";
+import { createStore, DbError, type StoreDb } from "./storeCore";
 import { serverSupabase } from "./supabaseServer";
+
+const hint = (message: string) =>
+  /permission denied/i.test(message)
+    ? "Re-run supabase/schema.sql (it grants table access) and check SUPABASE_SERVICE_ROLE_KEY is the service_role key."
+    : /abort|timeout|fetch failed|network|unavailable|ECONN|5\d\d/i.test(message)
+      ? "The database is not answering. If it stays down, carry on in the backup sheet."
+      : "Did you run supabase/schema.sql?";
 
 /** Reads every auction row (one query per table, run in parallel). */
 export async function loadRows(): Promise<Rows> {
@@ -15,12 +23,7 @@ export async function loadRows(): Promise<Rows> {
     db.from("mock_log").select("*").limit(1000),
   ]);
   for (const r of [meta, lot, teams, players, sales, log]) {
-    if (r.error) {
-      const hint = /permission denied/i.test(r.error.message)
-        ? "Re-run supabase/schema.sql (it grants table access) and check SUPABASE_SERVICE_ROLE_KEY is the service_role key."
-        : "Did you run supabase/schema.sql?";
-      throw new Error(`Database read failed: ${r.error.message}. ${hint}`);
-    }
+    if (r.error) throw new DbError(`Database read failed: ${r.error.message}. ${hint(r.error.message)}`);
   }
   return { meta: meta.data, lot: lot.data, teams: teams.data, players: players.data, sales: sales.data, log: log.data } as Rows;
 }
@@ -29,40 +32,24 @@ export async function loadState(): Promise<State> {
   return rowsToState(await loadRows());
 }
 
-// Last state this server instance wrote or read. Reusing it skips reading all six
-// tables before every action. It is only a guess: mock_apply() refuses the write if
-// the database has moved on (another instance, another admin), and then we re-read.
-let cached: State | null = null;
+const supabaseDb: StoreDb = {
+  loadRows,
+  async revision() {
+    const { data, error } = await serverSupabase().from("mock_meta").select("revision").eq("id", 1).single();
+    if (error) throw new DbError(`Database read failed: ${error.message}. ${hint(error.message)}`);
+    return data.revision as number;
+  },
+  async write(expected, ops) {
+    const { error } = await serverSupabase().rpc("mock_apply", { p_expected: expected, p_ops: ops });
+    if (!error) return "ok";
+    if (/stale revision/.test(error.message)) return "stale";
+    throw new DbError(`Database write failed: ${error.message}. ${hint(error.message)}`);
+  },
+};
 
-/**
- * Runs one admin action: read (or reuse the cached state) → apply rules → write only
- * the changed rows in one transaction (mock_apply). If another admin action committed
- * first, re-read and re-apply; bids carry `expect`, so a bid made against an outdated
- * price is rejected by the rules rather than silently applied twice.
- */
-export async function runAction(action: Action): Promise<State> {
-  const db = serverSupabase();
-  for (let attempt = 0; attempt < 3; attempt++) {
-    const fromCache = attempt === 0 && cached !== null;
-    const before = fromCache ? cached! : await loadState();
-    let after: State;
-    try {
-      after = apply(before, action, Date.now());
-    } catch (e) {
-      // The cache may be behind the database: judge the action on fresh data before refusing it.
-      if (fromCache && e instanceof AuctionError) {
-        cached = null;
-        continue;
-      }
-      throw e;
-    }
-    const { error } = await db.rpc("mock_apply", { p_expected: before.revision, p_ops: stateToOps(before, after) });
-    if (!error) {
-      cached = after;
-      return after;
-    }
-    cached = null;
-    if (!/stale revision/.test(error.message)) throw new Error(`Database write failed: ${error.message}`);
-  }
-  throw new AuctionError("The auction is busy (several changes at once). Try again.", 409);
-}
+// One store per server instance (module scope survives between requests on a warm instance).
+const store = createStore(supabaseDb);
+export const runAction = store.runAction;
+export const runShared = store.runShared;
+export const peekState = store.peek;
+export { DbError };

@@ -18,6 +18,8 @@ export interface LotRow {
   history: Bid[];
   call: "once" | "twice" | null;
   opened_at: number | string | null;
+  /** Added 2026-12-05 (team bidding). Missing on a database that has not re-run schema.sql. */
+  dropped?: string[];
 }
 export interface TeamRow {
   id: string;
@@ -89,14 +91,17 @@ export const saleFromRow = (r: SaleRow): Sale => ({
 export const logFromRow = (r: LogRow): LogEntry => ({ id: r.id, at: num(r.at)!, message: r.message });
 export const lotFromRow = (r: LotRow | null): Lot | null =>
   r?.player_id
-    ? { playerId: r.player_id, bid: r.bid, leader: r.leader, history: r.history ?? [], call: r.call, openedAt: num(r.opened_at) ?? 0 }
+    ? { playerId: r.player_id, bid: r.bid, leader: r.leader, history: r.history ?? [], call: r.call, openedAt: num(r.opened_at) ?? 0, dropped: r.dropped ?? [] }
     : null;
 
 const bySort = <T extends { sort: number; id: string }>(a: T, b: T) => a.sort - b.sort || a.id.localeCompare(b.id);
 const byAt = <T extends { at: number | string; id: string }>(a: T, b: T) => Number(a.at) - Number(b.at) || a.id.localeCompare(b.id);
 
+/** True when the database lacks the latest schema.sql (no mock_lot.dropped column). */
+export const rowsOutdated = (rows: Rows) => !!rows.lot && !("dropped" in rows.lot);
+
 export function rowsToState(rows: Rows): State {
-  return {
+  const state: State = {
     revision: rows.meta.revision,
     phase: rows.meta.phase,
     settings: { ...DEFAULT_SETTINGS, ...(rows.meta.settings ?? {}) },
@@ -107,6 +112,8 @@ export function rowsToState(rows: Rows): State {
     sales: [...rows.sales].sort(byAt).map(saleFromRow),
     log: [...rows.log].sort(byAt).map(logFromRow),
   };
+  if (rowsOutdated(rows)) state.outdated = true;
+  return state;
 }
 
 /**
@@ -136,6 +143,7 @@ export function incrementalRowsToState() {
       sales: reuse(rows.sales, (l) => [...l].sort(byAt).map(saleFromRow)),
       log: reuse(rows.log, (l) => [...l].sort(byAt).map(logFromRow)),
     };
+    if (rowsOutdated(rows)) state.outdated = true;
     last = new Map(memo);
     return state;
   };
@@ -160,6 +168,7 @@ export const lotRow = (lot: Lot | null, rev: number): LotRow => ({
   history: lot?.history ?? [],
   call: lot?.call ?? null,
   opened_at: lot?.openedAt ?? null,
+  dropped: lot?.dropped ?? [],
 });
 
 /** Changes to send to mock_apply(): only rows that differ between `before` and `after`. */
@@ -204,3 +213,27 @@ export function stateToOps(before: State, after: State): Ops {
   if (JSON.stringify(before.lot) !== JSON.stringify(after.lot)) ops.lot = lotRow(after.lot, rev);
   return ops;
 }
+
+/** Applies one action's changed rows (the Broadcast message mock_apply() sends). */
+export function applyOps(rows: Rows, ops: Ops): Rows {
+  const next: Rows = {
+    ...rows,
+    meta: { ...rows.meta, revision: ops.meta.revision, phase: ops.meta.phase, settings: ops.meta.settings as unknown as MetaRow["settings"], last_event: ops.meta.last_event },
+  };
+  if (ops.lot) next.lot = ops.lot;
+  const lists = [
+    ["teams", ops.teams_upsert, ops.teams_delete],
+    ["players", ops.players_upsert, ops.players_delete],
+    ["sales", ops.sales_upsert, ops.sales_delete],
+    ["log", ops.log_upsert, ops.log_delete],
+  ] as const;
+  for (const [key, up, del] of lists) {
+    if (!up?.length && !del?.length) continue;
+    const map = new Map((rows[key] as { id: string }[]).map((r) => [r.id, r]));
+    for (const id of del ?? []) map.delete(id);
+    for (const r of up ?? []) map.set(r.id, r);
+    (next as unknown as Record<string, unknown>)[key] = [...map.values()];
+  }
+  return next;
+}
+

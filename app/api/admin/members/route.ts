@@ -2,7 +2,7 @@ import type { NextRequest } from "next/server";
 import { isAdmin, json, sameOrigin } from "@/lib/adminAuth";
 import { hashLink, hashPin, MAX_MEMBERS, newLinkToken, newMemberId, newPin } from "@/lib/session";
 import { serverSupabase } from "@/lib/supabaseServer";
-import { teamLogins, teamSecret } from "@/lib/teamAuth";
+import { teamLogins, teamSecret, forgetMember } from "@/lib/teamAuth";
 
 export const dynamic = "force-dynamic";
 
@@ -78,12 +78,14 @@ export async function POST(req: NextRequest) {
       .update({ pin_hash: hashPin(secret, m.id, pin), link_hash: hashLink(secret, token), version: m.version + 1, failed: 0, locked_until: null })
       .eq("id", m.id);
     if (error) return dbError(error.message);
+    forgetMember(m.id);
     return json({ member: { id: m.id, team: m.team_id, name: m.name }, pin, token });
   }
 
   if (body.op === "remove" && typeof body.id === "string") {
     const { error } = await db.from("mock_members").delete().eq("id", body.id);
     if (error) return dbError(error.message);
+    forgetMember(body.id);
     return list();
   }
 

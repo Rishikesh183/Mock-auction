@@ -28,8 +28,8 @@ export function PlayerTags({ p }: { p: Partial<Player> & { overseas: boolean; ke
 }
 
 export function ConnPill({ status }: { status: LiveStatus }) {
-  const label = { connecting: "Connecting…", live: "Live sync", reconnecting: "Reconnecting…", unconfigured: "Not configured", error: "Error" }[status];
-  const cls = status === "live" ? "ok" : status === "connecting" ? "" : "bad";
+  const label = { connecting: "Connecting…", live: "Live sync", polling: "Updates every 4 s", reconnecting: "Reconnecting…", unconfigured: "Not configured", error: "Error" }[status];
+  const cls = status === "live" || status === "polling" ? "ok" : status === "connecting" ? "" : "bad";
   return <span className={`conn ${cls}`} role="status">{label}</span>;
 }
 

@@ -8,8 +8,12 @@
 --     single transaction and rejects it if another action got in first (revision check).
 --   * mock_members (team logins: PIN and invite-link hashes) is server-only: no
 --     anon/authenticated access at all.
---   * Viewers get live updates from Supabase Realtime (postgres_changes): only the
---     rows that changed are sent, e.g. one mock_lot row per bid.
+--   * Live updates: mock_apply() broadcasts each action's changed rows as ONE Realtime
+--     Broadcast message on the private topic 'mock-auction' (read-only for browsers:
+--     there is a select policy and no insert policy, so nobody can fake a bid).
+--     Broadcast scales better than postgres_changes, which runs an RLS check per
+--     subscriber per changed row and sends one message per row. Pages fall back to
+--     postgres_changes if the private channel is refused, and to polling if Realtime is down.
 
 create table if not exists mock_meta (
   id int primary key default 1 check (id = 1),
@@ -33,6 +37,8 @@ create table if not exists mock_lot (
   opened_at bigint
 );
 insert into mock_lot (id) values (1) on conflict (id) do nothing;
+-- 2026-12-05 (team bidding, two-team rule): teams that dropped out of the current player.
+alter table mock_lot add column if not exists dropped jsonb not null default '[]'::jsonb;
 
 create table if not exists mock_teams (
   id text primary key,
@@ -96,6 +102,7 @@ as $$
 declare
   v_rev int;
   v_next int;
+  v_msg jsonb;
 begin
   select revision into v_rev from mock_meta where id = 1 for update;
   if v_rev is distinct from p_expected then
@@ -129,7 +136,7 @@ begin
 
   if p_ops ? 'lot' then
     update mock_lot l set rev = n.rev, player_id = n.player_id, bid = n.bid, leader = n.leader,
-      history = n.history, call = n.call, opened_at = n.opened_at
+      history = n.history, call = n.call, opened_at = n.opened_at, dropped = coalesce(n.dropped, '[]'::jsonb)
     from jsonb_populate_record(null::mock_lot, p_ops -> 'lot') n
     where l.id = 1;
   end if;
@@ -141,6 +148,19 @@ begin
     last_event = p_ops -> 'meta' -> 'last_event',
     updated_at = now()
   where id = 1;
+
+  -- One Broadcast message per action with the changed rows (sent when the transaction
+  -- commits). Too big for one message (bulk import): tell pages to reload instead.
+  -- Never let a Realtime problem undo the auction write: pages catch up by polling.
+  v_msg := jsonb_build_object('rev', v_next, 'ops', p_ops);
+  if octet_length(v_msg::text) > 200000 then
+    v_msg := jsonb_build_object('rev', v_next, 'reload', true);
+  end if;
+  begin
+    perform realtime.send(v_msg, 'ops', 'mock-auction', true);
+  exception when others then
+    null;
+  end;
   return v_next;
 end;
 $$;
@@ -255,6 +275,18 @@ begin
 end $$;
 
 -- ---------- realtime ----------
+-- Private Broadcast topic 'mock-auction': anyone may listen (the data is public anyway),
+-- nobody may send (no insert policy), so only mock_apply() can publish auction updates.
+do $$
+begin
+  if to_regclass('realtime.messages') is not null then
+    drop policy if exists "mock auction listen" on realtime.messages;
+    create policy "mock auction listen" on realtime.messages for select to anon, authenticated
+      using (realtime.topic() = 'mock-auction' and realtime.messages.extension = 'broadcast');
+  end if;
+end $$;
+
+-- postgres_changes stays on as the fallback when the private channel is refused.
 do $$
 declare t text;
 begin

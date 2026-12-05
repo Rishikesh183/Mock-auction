@@ -1,7 +1,7 @@
 "use client";
 import { memo, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { display } from "@/app/fonts";
-import { bidAmount, hardProblem, maxBid, money, playerById, reserveProblem, teamById, teamStats, type Action, type Player } from "@/lib/engine";
+import { bidAmount, contest, entryProblem, hardProblem, maxBid, money, playerById, reserveProblem, teamById, teamStats, type Action, type Player } from "@/lib/engine";
 import { downloadAllCards } from "@/lib/shareAll";
 import { PhasePill, PlayerTags, TeamBadge, teamVars } from "../ui";
 import { Field, LakhsInput, useAdmin } from "./context";
@@ -140,6 +140,20 @@ function PhaseBar() {
         </button>
       )}
       <button
+        type="button"
+        className={`btn sm ${s.settings.teamBidding ? "green" : ""}`}
+        aria-pressed={s.settings.teamBidding}
+        title={s.settings.teamBidding ? "Teams bid from their My team page. Tap to turn off (you enter all bids)." : "Only you enter bids. Tap to let teams bid from their My team page."}
+        onClick={() =>
+          run(
+            { type: "settings.update", settings: { teamBidding: !s.settings.teamBidding } },
+            s.settings.teamBidding ? "Team bidding off: you enter the bids." : "Team bidding on: teams can bid from My team.",
+          )
+        }
+      >
+        Team bidding: {s.settings.teamBidding ? "ON" : "OFF"}
+      </button>
+      <button
         className={`btn sm ${p === "done" ? "primary" : "ghost"} push`}
         disabled={busy || !s.teams.length}
         title="One ZIP with every team's squad post"
@@ -195,6 +209,51 @@ function Idle({ filters }: { filters: Filters }) {
   );
 }
 
+/** Who is contesting the player, who dropped out (✕ lets a team back in), who bid from the site. */
+function DuelLine() {
+  const { s, run } = useAdmin();
+  const lot = s.lot!;
+  const { leader, challenger } = contest(lot);
+  const code = (id: string | null) => teamById(s, id)?.short ?? "";
+  const last = lot.history.at(-1);
+  if (!leader && !lot.dropped.length) return null;
+  return (
+    <p className="duel-line">
+      {leader && (
+        <span>
+          {challenger ? <><b>{code(leader)}</b> v <b>{code(challenger)}</b></> : <><b>{code(leader)}</b> leads{s.settings.twoTeamRule ? " · place open" : ""}</>}
+        </span>
+      )}
+      {last?.by && <span>last bid from the site by {last.by}</span>}
+      {lot.dropped.length > 0 && (
+        <span>
+          Out:{" "}
+          {lot.dropped.map((id) => (
+            <button key={id} type="button" className="btn sm ghost" title={`Let ${code(id)} back in`} onClick={() => run({ type: "lot.undrop", team: id })}>
+              {code(id)} ✕
+            </button>
+          ))}
+        </span>
+      )}
+    </p>
+  );
+}
+
+/** The challenger (the contesting team that is not leading) drops out: a third team may come in. */
+export function challengerOf(s: ReturnType<typeof useAdmin>["s"]) {
+  return s.lot ? contest(s.lot).challenger : null;
+}
+function DropButton() {
+  const { s, run } = useAdmin();
+  const c = challengerOf(s);
+  const t = teamById(s, c);
+  return (
+    <button type="button" className="btn" disabled={!t} title={t ? `${t.short} is out: another team may come in` : "Nobody to drop: no challenger"} onClick={() => c && run({ type: "lot.drop", team: c })}>
+      {t ? `${t.short} drops out` : "Drop out"} <kbd>D</kbd>
+    </button>
+  );
+}
+
 function Block({ raise, setRaise, bid }: { raise: Raise; setRaise: (r: Raise) => void; bid: (team: string) => void }) {
   const { s, run, confirm } = useAdmin();
   const [exact, setExact] = useState("");
@@ -227,6 +286,7 @@ function Block({ raise, setRaise, bid }: { raise: Raise; setRaise: (r: Raise) =>
           {lot.call && <span className={`call ${lot.call}`}>Going {lot.call}</span>}
         </div>
       </div>
+      <DuelLine />
 
       <div className="raise">
         <p className="bid-label" id="raise-label">Next bid <b className="num">{money(next)}</b> <span className="muted">· then tap the team</span></p>
@@ -263,23 +323,25 @@ function Block({ raise, setRaise, bid }: { raise: Raise; setRaise: (r: Raise) =>
         {s.teams.map((team, i) => {
           const t = teamStats(s, team.id)!;
           const hard = hardProblem(s, t.id, next);
+          const entry = hard ? null : entryProblem(s, t.id);
           const soft = hard ? null : reserveProblem(s, t.id, next);
           const lead = lot.leader === t.id;
+          const out = lot.dropped.includes(t.id);
           return (
             <button
               key={t.id}
               type="button"
-              className={`${lead ? "leading" : ""} ${soft ? "warn" : ""}`}
+              className={`${lead ? "leading" : ""} ${soft || entry ? "warn" : ""}`}
               style={teamVars(t.color)}
               disabled={!!hard || lead || !live}
-              title={hard ?? soft ?? (lead ? "Highest bidder" : `${t.name} bids ${money(next)}`)}
+              title={hard ?? entry ?? soft ?? (lead ? "Highest bidder" : `${t.name} bids ${money(next)}`)}
               onClick={() => bid(t.id)}
             >
               <span className="code">{t.short}</span>
               {i < 10 && <kbd className="k">{(i + 1) % 10}</kbd>}
-              <span className="num purse">{money(t.remaining)}</span>
+              <span className="num purse" title={lead ? `${money(lot.bid)} on hold; ${money(t.remaining)} if outbid` : undefined}>{money(t.remaining - (lead ? lot.bid : 0))}</span>
               <span className="muted small num meta">max {money(maxBid(s, t.id)).replace("₹", "")} · {t.count}/{s.settings.maxSquad} · {t.overseas} OS</span>
-              {lead ? <span className="why lead">Leading</span> : hard ? <span className="why">{hard.replace(`${t.short} `, "")}</span> : soft ? <span className="why soft">Reserve warning</span> : null}
+              {lead ? <span className="why lead">Leading</span> : hard ? <span className="why">{hard.replace(`${t.short} `, "")}</span> : entry ? <span className="why soft">{out ? "Dropped out" : "Waiting"}</span> : soft ? <span className="why soft">Reserve warning</span> : null}
             </button>
           );
         })}
@@ -289,6 +351,7 @@ function Block({ raise, setRaise, bid }: { raise: Raise; setRaise: (r: Raise) =>
         <button type="button" className="btn green" disabled={!lot.leader} onClick={() => run({ type: "lot.sold" })}>SOLD{leader ? ` to ${leader.short} · ${money(lot.bid)}` : ""} <kbd>S</kbd></button>
         <button type="button" className="btn red" disabled={!!lot.leader} onClick={() => run({ type: "lot.unsold" })}>UNSOLD <kbd>U</kbd></button>
         <button type="button" className="btn" disabled={!lot.history.length} onClick={() => run({ type: "bid.undo" })}>↶ Undo bid <kbd>Z</kbd></button>
+        <DropButton />
         <button type="button" className={`btn ${lot.call ? "primary" : ""}`} onClick={() => run({ type: "call", value: lot.call === null ? "once" : lot.call === "once" ? "twice" : null })}>
           {lot.call === "once" ? "Going twice" : lot.call === "twice" ? "Clear call" : "Going once"} <kbd>G</kbd>
         </button>
@@ -427,7 +490,7 @@ function SideTabs() {
 
 // ---------------- console ----------------
 export default function Console({ active }: { active: boolean }) {
-  const { s, run } = useAdmin();
+  const { s, run, confirm } = useAdmin();
   const [filters, setFilters] = useState<Filters>({ search: "", status: "available", type: "", set: "" });
   const [raise, setRaise] = useState<Raise>({ kind: "next" });
   const search = useRef<HTMLInputElement>(null);
@@ -436,13 +499,22 @@ export default function Console({ active }: { active: boolean }) {
   const lotKey = s.lot ? `${s.lot.playerId}:${s.lot.history.length}` : "";
   useEffect(() => setRaise({ kind: "next" }), [lotKey]);
 
-  function bid(team: string) {
+  async function bid(team: string) {
     if (!s.lot) return;
     const r = raise;
+    // Two-team rule: the auctioneer may still let a team in (the challenger then counts as out).
+    const entry = entryProblem(s, team);
+    if (entry) {
+      const short = teamById(s, team)?.short ?? team;
+      const c = teamById(s, challengerOf(s))?.short;
+      const ok = await confirm(`Let ${short} in?`, `${entry}\n\n${c && !s.lot.dropped.includes(team) ? `${c} will count as dropped out. ` : ""}Place ${short}'s bid anyway?`, "Let in & bid");
+      if (!ok) return;
+    }
+    const extra = entry ? { override: true } : {};
     const action: Action =
-      r.kind === "exact" ? { type: "bid", team, amount: r.amount, expect: s.lot.bid }
-      : r.kind === "plus" && s.lot.bid ? { type: "bid", team, raise: r.by, expect: s.lot.bid }
-      : { type: "bid", team, expect: s.lot.bid };
+      r.kind === "exact" ? { type: "bid", team, amount: r.amount, expect: s.lot.bid, ...extra }
+      : r.kind === "plus" && s.lot.bid ? { type: "bid", team, raise: r.by, expect: s.lot.bid, ...extra }
+      : { type: "bid", team, expect: s.lot.bid, ...extra };
     void run(action);
   }
 
@@ -477,6 +549,11 @@ export default function Console({ active }: { active: boolean }) {
       if (k === "s" && lot.leader) return void run({ type: "lot.sold" });
       if (k === "u" && !lot.leader) return void run({ type: "lot.unsold" });
       if (k === "z" && lot.history.length) return void run({ type: "bid.undo" });
+      if (k === "d") {
+        const c = challengerOf(s);
+        if (c) return void run({ type: "lot.drop", team: c });
+        return;
+      }
       if (k === "g") return void run({ type: "call", value: lot.call === null ? "once" : lot.call === "once" ? "twice" : null });
     };
     document.addEventListener("keydown", onKey);
@@ -490,7 +567,7 @@ export default function Console({ active }: { active: boolean }) {
         <PhaseBar />
         {s.lot ? <Block raise={raise} setRaise={setRaise} bid={bid} /> : <Idle filters={filters} />}
         <p className="keys">
-          <kbd>N</kbd> next · <kbd>/</kbd> search · <kbd>1–0</kbd> team bids · <kbd>Q W E R T Y</kbd> raise · <kbd>S</kbd> sold · <kbd>U</kbd> unsold · <kbd>Z</kbd> undo · <kbd>G</kbd> going · <kbd>Esc</kbd> normal raise
+          <kbd>N</kbd> next · <kbd>/</kbd> search · <kbd>1–0</kbd> team bids · <kbd>Q W E R T Y</kbd> raise · <kbd>S</kbd> sold · <kbd>U</kbd> unsold · <kbd>Z</kbd> undo · <kbd>D</kbd> challenger drops · <kbd>G</kbd> going · <kbd>Esc</kbd> normal raise
         </p>
       </section>
       <SideTabs />

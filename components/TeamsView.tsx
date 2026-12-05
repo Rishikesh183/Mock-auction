@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect } from "react";
-import { money, playerById, teamById, teamStats, type State } from "@/lib/engine";
+import { money, onHold, playerById, teamById, teamStats, type State } from "@/lib/engine";
 import { onColor } from "@/lib/format";
 import { useAuction } from "@/lib/useAuction";
 import { teamPeople, useRoster, useViewer, type Roster } from "@/lib/useViewer";
@@ -42,7 +42,7 @@ function Overview({ s, roster }: { s: State; roster: Roster | null }) {
                   {members.length > 0 && <span className="tmembers">{members.join(", ")}</span>}
                   <span className="tcard-purse">
                     <span className="lbl">Purse left</span>
-                    <b className="num">{money(t.remaining)}</b>
+                    <b className="num">{money(t.remaining - onHold(s, t.id))}</b>
                     <span className="bar" aria-hidden="true"><i style={{ inlineSize: `${used}%` }} /></span>
                   </span>
                   <span className="tcard-stats">

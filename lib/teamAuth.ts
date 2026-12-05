@@ -57,14 +57,29 @@ export const currentMember = cache(async (): Promise<Member | null> => {
     if (!login || tok.m !== TEAM_ACCOUNT_PREFIX + login.team || tok.v !== login.fingerprint) return null;
     return { id: tok.m, name: `${login.team.toUpperCase()} team account`, team: login.team };
   }
+  // Bids come fast: remember a confirmed member for a few seconds instead of asking the
+  // database on every tap. A PIN reset or removal still logs them out within MEMBER_TTL_MS.
+  const hit = memberCache.get(tok.m);
+  if (hit && Date.now() - hit.at < MEMBER_TTL_MS && hit.version === tok.v && hit.member.team === tok.t) return hit.member;
   const { data, error } = await serverSupabase().from("mock_members").select("id, name, team_id, version").eq("id", tok.m).maybeSingle();
   if (error) {
     console.error("member lookup failed:", error.message);
     return null;
   }
-  if (!data || data.version !== tok.v || data.team_id !== tok.t) return null;
-  return { id: data.id, name: data.name, team: data.team_id };
+  if (!data || data.version !== tok.v || data.team_id !== tok.t) {
+    memberCache.delete(tok.m);
+    return null;
+  }
+  const member = { id: data.id, name: data.name, team: data.team_id };
+  if (memberCache.size > 1000) memberCache.clear();
+  memberCache.set(tok.m, { member, version: data.version, at: Date.now() });
+  return member;
 });
+
+const MEMBER_TTL_MS = 10_000;
+const memberCache = new Map<string, { member: Member; version: number | string; at: number }>();
+/** Call after a PIN reset or removal so this instance forgets the member at once. */
+export const forgetMember = (id: string) => void memberCache.delete(id);
 
 export interface RosterTeam {
   id: string;

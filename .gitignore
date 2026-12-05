@@ -9,3 +9,6 @@ next-env.d.ts
 .next-e2e/
 team-logins.local.txt
 team-password-themes.local.json
+
+# Tests stay on this machine only (npm test / npm run e2e); not pushed.
+tests/

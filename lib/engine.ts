@@ -17,6 +17,14 @@ export interface Settings {
   quickIncrements: number[];
   enforceReserve: boolean;
   reservePerSlot: number;
+  /** Team members can bid (next increment only) and drop out from /my. */
+  teamBidding: boolean;
+  /** Only two teams contest a player at a time; a third joins when one drops out. */
+  twoTeamRule: boolean;
+  /** A team that dropped out may come back in when the contest has a free place. */
+  rejoin: boolean;
+  /** How public viewers get updates: "live" (Realtime) or "poll" (every few seconds, saves Realtime quota). */
+  viewerUpdates: "live" | "poll";
 }
 
 export interface Retained {
@@ -59,6 +67,10 @@ export interface Bid {
   team: string;
   amount: number;
   at: number;
+  /** Set when a team member bid from the site: their name. */
+  by?: string;
+  /** Drop-out list before this bid, when the bid changed it (so undo can put it back). */
+  was?: string[];
 }
 
 export interface Lot {
@@ -68,6 +80,8 @@ export interface Lot {
   history: Bid[];
   call: "once" | "twice" | null;
   openedAt: number;
+  /** Teams that dropped out of this player. */
+  dropped: string[];
 }
 
 export interface Sale {
@@ -107,6 +121,8 @@ export interface State {
   sales: Sale[];
   log: LogEntry[];
   lastEvent: AuctionEvent | null;
+  /** Set when the database is missing the latest supabase/schema.sql (read side only). */
+  outdated?: true;
 }
 
 export interface PresetTeam {
@@ -132,6 +148,10 @@ export const DEFAULT_SETTINGS: Settings = Object.freeze({
   quickIncrements: [5, 10, 20, 25, 50, 100],
   enforceReserve: true,
   reservePerSlot: 30,
+  teamBidding: true,
+  twoTeamRule: true,
+  rejoin: false,
+  viewerUpdates: "live",
 }) as Settings;
 
 /** Team owner field: the team's crew, "Captain, Name, Name, Name" (captain first). */
@@ -275,6 +295,56 @@ export function maxBid(state: Pick<State, "teams" | "players" | "sales" | "setti
   return Math.max(0, t.remaining - slots * state.settings.reservePerSlot);
 }
 
+/** Money a team has on hold: its bid on the player on the block while it leads (lost again if outbid). */
+export const onHold = (state: Pick<State, "lot">, teamId: string) => (state.lot?.leader === teamId ? state.lot.bid : 0);
+
+/**
+ * How high a team may go on the player on the block, and why. 0 when it can't bid at all
+ * (squad full, overseas places full for an overseas player). Otherwise purse left minus
+ * the minimum price (reservePerSlot) for every place still needed to reach minSquad after
+ * this player: ₹6 Cr with 16 players and minSquad 18 → ₹5.7 Cr; with 15 players → ₹5.4 Cr.
+ */
+export function bidLimit(state: Pick<State, "teams" | "players" | "sales" | "settings" | "lot">, teamId: string): { max: number; reason: string } {
+  const t = teamStats(state, teamId);
+  if (!t) return { max: 0, reason: "Unknown team." };
+  const set = state.settings;
+  if (t.count >= set.maxSquad) return { max: 0, reason: `Squad full (${t.count}/${set.maxSquad}).` };
+  const p = playerById(state, state.lot?.playerId);
+  if (p?.overseas && t.overseas >= set.maxOverseas) return { max: 0, reason: `Overseas places full (${t.overseas}/${set.maxOverseas}).` };
+  const max = maxBid(state, teamId);
+  const slots = Math.max(0, set.minSquad - (t.count + 1));
+  if (!set.enforceReserve) return { max, reason: "Your whole purse (no reserve rule)." };
+  if (!slots)
+    return { max, reason: t.count >= set.minSquad ? `Your whole purse: you already have ${t.count} players (minimum ${set.minSquad}).` : `Your whole purse: this player makes ${set.minSquad}.` };
+  return { max, reason: `Purse ${money(t.remaining)} minus ${money(slots * set.reservePerSlot)} kept for ${slots} more player${slots === 1 ? "" : "s"} (${money(set.reservePerSlot)} each) to reach ${set.minSquad}.` };
+}
+
+/**
+ * The two teams contesting the player: the leader, and the latest other bidder that
+ * has not dropped out. While both are set, no third team may bid (two-team rule).
+ */
+export function contest(lot: Lot | null): { leader: string | null; challenger: string | null } {
+  if (!lot) return { leader: null, challenger: null };
+  const out = new Set(lot.dropped ?? []);
+  for (let i = lot.history.length - 1; i >= 0; i--) {
+    const t = lot.history[i].team;
+    if (t !== lot.leader && !out.has(t)) return { leader: lot.leader, challenger: t };
+  }
+  return { leader: lot.leader, challenger: null };
+}
+
+/** Why a team may not enter the bidding right now (dropped out / two teams already at it), or null. */
+export function entryProblem(state: Pick<State, "lot" | "teams" | "settings">, teamId: string): string | null {
+  const lot = state.lot;
+  if (!lot || lot.leader === teamId) return null;
+  const code = (id: string | null) => teamById(state, id)?.short ?? id ?? "";
+  if ((lot.dropped ?? []).includes(teamId) && !state.settings.rejoin) return `${code(teamId)} dropped out of this player.`;
+  if (!state.settings.twoTeamRule) return null;
+  const { leader, challenger } = contest(lot);
+  if (leader && challenger && teamId !== challenger) return `${code(leader)} and ${code(challenger)} are bidding. Wait until one drops out.`;
+  return null;
+}
+
 export function emptyState(): State {
   return {
     revision: 0,
@@ -375,6 +445,13 @@ function cleanSettings(input: Record<string, unknown>, current: Settings): Setti
   if ("fixedIncrement" in input) s.fixedIncrement = lakhs(input.fixedIncrement, "Default increment");
   if ("reservePerSlot" in input) s.reservePerSlot = lakhs(input.reservePerSlot, "Reserve per slot", 0);
   if ("enforceReserve" in input) s.enforceReserve = !!input.enforceReserve;
+  if ("teamBidding" in input) s.teamBidding = !!input.teamBidding;
+  if ("twoTeamRule" in input) s.twoTeamRule = !!input.twoTeamRule;
+  if ("rejoin" in input) s.rejoin = !!input.rejoin;
+  if ("viewerUpdates" in input) {
+    fail(!["live", "poll"].includes(input.viewerUpdates as string), "Choose live or poll for viewers.", 400);
+    s.viewerUpdates = input.viewerUpdates as Settings["viewerUpdates"];
+  }
   if ("quickIncrements" in input) {
     const q = input.quickIncrements;
     fail(!Array.isArray(q) || q.length < 1 || q.length > 8, "Use 1–8 quick increments.", 400);
@@ -410,6 +487,8 @@ export function apply(input: State, action: Action, now = Date.now(), rng: () =>
     if (lot) fail(true, `Close ${playerById(state, lot.playerId)?.name ?? "the current player"} first (sold, unsold or withdraw).`);
   };
   const a = action as Record<string, any>;
+  // Drop-outs live in a column added on 2026-12-05: refuse them until the database has it.
+  const needSchema = () => fail(input.outdated, "The database needs the latest supabase/schema.sql for team bidding and drop-outs.", 503, "outdated");
 
   switch (action.type) {
     case "settings.update": {
@@ -555,7 +634,7 @@ export function apply(input: State, action: Action, now = Date.now(), rng: () =>
         fail(!pool.length, poolStatus === "unsold" ? "No unsold players left." : "No available players left.");
         p = pool[Math.floor(rng() * pool.length)];
       }
-      state.lot = { playerId: p!.id, bid: 0, leader: null, history: [], call: null, openedAt: now };
+      state.lot = { playerId: p!.id, bid: 0, leader: null, history: [], call: null, openedAt: now, dropped: [] };
       log(`${p!.name} is up — base ${money(p!.base)}.`);
       event("lot", { playerId: p!.id });
       break;
@@ -566,10 +645,29 @@ export function apply(input: State, action: Action, now = Date.now(), rng: () =>
       fail(state.phase !== "live", "Auction is paused.");
       const team = teamById(state, a.team);
       fail(!team, "Choose the bidding team.", 400);
+      const code = team!.short;
+      // Bids from team members (/my): next increment only, no forcing, no jumping the queue.
+      const fromTeam = a.by === "team";
+      if (fromTeam || a.override) needSchema();
+      if (fromTeam) {
+        fail(!state.settings.teamBidding, "Bidding from the site is off. Call your bid on the Meet.", 403, "off");
+        fail(!Number.isSafeInteger(a.expect), "Refresh the page and try again.", 400);
+        // Several teammates pressing at once: the first one counts, the rest are told.
+        fail(l.leader === team!.id, `${code} already leads at ${money(l.bid)}.`, 409, "lead");
+      }
       fail(a.expect !== undefined && a.expect !== l.bid, `Bid already moved to ${money(l.bid)}. Check and try again.`, 409, "stale");
-      fail(l.leader === team!.id, `${team!.short} is already the highest bidder.`);
-      const raise = a.raise == null ? null : lakhs(a.raise, "Raise");
-      const amount = a.amount != null ? lakhs(a.amount, "Bid") : bidAmount(state, raise)!;
+      fail(l.leader === team!.id, `${code} is already the highest bidder.`);
+      l.dropped ??= [];
+      const droppedBefore = [...l.dropped];
+      const entry = entryProblem(state, team!.id);
+      if (entry) {
+        // The auctioneer may let a team in: the current challenger then counts as dropped out.
+        fail(fromTeam || !a.override, entry, 409, "duel");
+        const { challenger } = contest(l);
+        if (state.settings.twoTeamRule && challenger && challenger !== team!.id && !l.dropped.includes(challenger)) l.dropped.push(challenger);
+      }
+      const raise = fromTeam || a.raise == null ? null : lakhs(a.raise, "Raise");
+      const amount = !fromTeam && a.amount != null ? lakhs(a.amount, "Bid") : bidAmount(state, raise)!;
       const base = playerById(state, l.playerId)!.base;
       fail(
         l.bid ? amount <= l.bid : amount < base,
@@ -579,8 +677,13 @@ export function apply(input: State, action: Action, now = Date.now(), rng: () =>
       const hard = hardProblem(state, team!.id, amount);
       fail(hard, hard!);
       const soft = reserveProblem(state, team!.id, amount);
-      fail(soft && !a.force, soft!, 422, "reserve");
-      l.history.push({ team: team!.id, amount, at: now });
+      fail(soft && (fromTeam || !a.force), fromTeam && soft ? `${soft} Only the auctioneer can allow it.` : soft!, 422, "reserve");
+      l.dropped = l.dropped.filter((t) => t !== team!.id); // back in (rejoin or auctioneer's call)
+      const bid: Bid = { team: team!.id, amount, at: now };
+      const who = fromTeam ? text(a.who ?? "", "Name", 40, false) : "";
+      if (who) bid.by = who;
+      if (droppedBefore.join() !== l.dropped.join()) bid.was = droppedBefore;
+      l.history.push(bid);
       l.bid = amount;
       l.leader = team!.id;
       l.call = null;
@@ -588,10 +691,36 @@ export function apply(input: State, action: Action, now = Date.now(), rng: () =>
       break;
     }
 
+    case "lot.drop": {
+      // A team says it is out for this player (or the auctioneer says so for it).
+      const l = needLot();
+      needSchema();
+      const team = teamById(state, a.team);
+      fail(!team, "Choose the team.", 400);
+      if (a.by === "team") fail(!state.settings.teamBidding, "Bidding from the site is off. Tell the auctioneer on the Meet.", 403, "off");
+      fail(l.leader === team!.id, `${team!.short} leads at ${money(l.bid)}: another team has to outbid it.`, 409, "lead");
+      l.dropped ??= [];
+      fail(l.dropped.includes(team!.id), `${team!.short} already dropped out.`, 409, "dropped");
+      l.dropped.push(team!.id);
+      event("drop", { team: team!.id });
+      break;
+    }
+
+    case "lot.undrop": {
+      const l = needLot();
+      needSchema();
+      fail(a.by === "team", "Only the auctioneer can let a team back in.", 403);
+      fail(!(l.dropped ?? []).includes(a.team), "That team has not dropped out.", 400);
+      l.dropped = l.dropped.filter((t) => t !== a.team);
+      event("undrop", { team: a.team });
+      break;
+    }
+
     case "bid.undo": {
       const l = needLot();
       fail(!l.history.length, "No bids to undo.");
-      l.history.pop();
+      const undone = l.history.pop()!;
+      if (undone.was) l.dropped = undone.was;
       const prev = l.history.at(-1);
       l.bid = prev?.amount ?? 0;
       l.leader = prev?.team ?? null;
@@ -712,6 +841,86 @@ export function apply(input: State, action: Action, now = Date.now(), rng: () =>
       break;
     }
 
+    case "sales.import": {
+      // Sales written down by hand while the site was down (backup sheet), replayed in order.
+      const rows = a.rows;
+      fail(!Array.isArray(rows) || !rows.length || rows.length > 500, "Add 1–500 sales.", 400);
+      const norm = (x: string) => x.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, " ").trim();
+      (rows as Record<string, unknown>[]).forEach((r, i) => {
+        const where = `Line ${i + 1}`;
+        const name = norm(String(r?.player ?? ""));
+        const matches = state.players.filter((p) => norm(p.name) === name);
+        fail(!name || !matches.length, `${where}: no player called “${String(r?.player ?? "")}”.`, 400);
+        const p = matches.find((x) => x.status !== "sold");
+        fail(!p, `${where}: ${matches[0].name} is already sold.`, 400);
+        fail(state.lot?.playerId === p!.id, `${where}: ${p!.name} is up for auction now. Close the lot first.`);
+        const code = String(r?.team ?? "").trim().toLowerCase();
+        const team = state.teams.find((t) => t.short.toLowerCase() === code || t.id === code);
+        fail(!team, `${where}: unknown team “${String(r?.team ?? "")}”.`, 400);
+        const price = (() => {
+          try {
+            return lakhs(r?.price, "Price");
+          } catch {
+            throw new AuctionError(`${where}: price must be a whole number of lakhs.`, 400);
+          }
+        })();
+        const prob = hardProblem(state, team!.id, price, p!.id);
+        fail(prob, `${where}: ${prob}`);
+        state.sales.push({ id: `s${now.toString(36)}m${i}`, playerId: p!.id, team: team!.id, price, at: now + i, bids: 0 });
+        p!.status = "sold";
+        log(`Entered by hand: ${p!.name} → ${team!.short} for ${money(price)}.`);
+      });
+      event("import");
+      break;
+    }
+
+    case "state.restore": {
+      // Put a downloaded backup (State JSON) back: teams, players, sales, settings.
+      const b = a.state as Partial<State> | undefined;
+      fail(!b || typeof b !== "object" || !Array.isArray(b.teams) || !Array.isArray(b.players) || !Array.isArray(b.sales), "That is not an auction backup file.", 400);
+      fail(b!.teams!.length > 20 || b!.players!.length > 2000 || b!.sales!.length > 2000, "The backup is too large.", 400);
+      const settings = cleanSettings((b!.settings ?? {}) as unknown as Record<string, unknown>, { ...DEFAULT_SETTINGS });
+      const teamIds = new Set<string>();
+      const teams: Team[] = b!.teams!.map((t, i) => {
+        fail(typeof t?.id !== "string" || !/^[a-z0-9-]{1,40}$/.test(t.id) || teamIds.has(t.id), `Team ${i + 1} has a bad id.`, 400);
+        teamIds.add(t.id);
+        fail(!/^#[0-9a-f]{6}$/i.test(t.color ?? ""), `Team ${t.id}: bad colour.`, 400);
+        fail(!Array.isArray(t.retained) || t.retained.length > 30, `Team ${t.id}: bad retained list.`, 400);
+        return {
+          id: t.id,
+          short: text(t.short, "Short name", 6).toUpperCase(),
+          name: text(t.name, "Team name", 40),
+          color: t.color.toLowerCase(),
+          owner: text(t.owner ?? "", "Owner", OWNER_MAX, false),
+          purse: lakhs(t.purse, "Purse"),
+          retained: t.retained.map(cleanRetained),
+        };
+      });
+      const ids = new Set<string>();
+      const players: Player[] = b!.players!.map((raw) => {
+        const p = cleanPlayer(raw as unknown as Record<string, unknown>, ids);
+        fail(p.id !== (raw as Player).id, `Player ${p.name}: bad or repeated id.`, 400);
+        ids.add(p.id);
+        p.status = ["available", "sold", "unsold"].includes((raw as Player).status) ? (raw as Player).status : "available";
+        return p;
+      });
+      const sold = new Set<string>();
+      const sales: Sale[] = b!.sales!.map((x, i) => {
+        fail(typeof x?.id !== "string" || !/^[a-z0-9-]{1,40}$/i.test(x.id), `Sale ${i + 1}: bad id.`, 400);
+        fail(!ids.has(x.playerId) || sold.has(x.playerId), `Sale ${i + 1}: unknown or repeated player.`, 400);
+        fail(!teamIds.has(x.team), `Sale ${i + 1}: unknown team.`, 400);
+        sold.add(x.playerId);
+        return { id: x.id, playerId: x.playerId, team: x.team, price: lakhs(x.price, "Price"), at: Number.isSafeInteger(x.at) ? x.at : now, bids: Number.isSafeInteger(x.bids) ? x.bids : 0 };
+      });
+      for (const p of players) if (sold.has(p.id)) p.status = "sold";
+      else if (p.status === "sold") p.status = "available";
+      Object.assign(state, { settings, teams, players, sales, lot: null, log: [] });
+      state.phase = b!.phase === "setup" || b!.phase === "done" ? b!.phase : "paused";
+      log(`Backup restored (${sales.length} sales). Press Resume to carry on.`);
+      event("restore");
+      break;
+    }
+
     case "auction.reset": {
       state.sales = [];
       state.lot = null;
@@ -746,4 +955,27 @@ export function stateFromPreset(preset: Preset): State {
     return c;
   });
   return s;
+}
+
+
+/**
+ * Reads sales typed by hand, one per line: "Player name, TEAM, price".
+ * Price: lakhs ("250", "250 L") or crores ("2.5 Cr", "2.5cr"). Tabs work too (pasted from a sheet).
+ */
+export function parseSalesText(input: string): { player: string; team: string; price: number }[] {
+  const out: { player: string; team: string; price: number }[] = [];
+  input.split(/\r?\n/).forEach((line, i) => {
+    if (!line.trim() || line.trim().startsWith("#")) return;
+    const parts = line.split(/\t|,/).map((x) => x.trim()).filter(Boolean);
+    if (parts.length < 3) throw new AuctionError(`Line ${i + 1}: write “Player, TEAM, price”.`, 400);
+    const priceText = parts.pop()!.replace(/₹/g, "").toLowerCase();
+    const team = parts.pop()!;
+    const m = /^(\d+(?:\.\d+)?)\s*(cr|crore|crores|l|lakh|lakhs)?$/.exec(priceText);
+    if (!m) throw new AuctionError(`Line ${i + 1}: price “${priceText}” is not like 250 L or 2.5 Cr.`, 400);
+    const v = Number(m[1]) * (m[2]?.startsWith("c") ? 100 : 1);
+    const whole = Math.round(v);
+    if (Math.abs(v - whole) > 1e-6 || whole < 1) throw new AuctionError(`Line ${i + 1}: price must be whole lakhs (₹0.01 Cr steps).`, 400);
+    out.push({ player: parts.join(", "), team, price: whole });
+  });
+  return out;
 }

@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import {
+  contest,
+  onHold,
   money,
   playerById,
   teamById,
@@ -145,8 +147,24 @@ function announcement(s: State, ev: AuctionEvent): string {
   return "";
 }
 
+/** "MI v CSK · Out: RCB": who is contesting the player (two-team rule). */
+function ContestLine({ s }: { s: State }) {
+  const lot = s.lot!;
+  const { leader, challenger } = contest(lot);
+  const code = (id: string | null) => teamById(s, id)?.short ?? "";
+  if (!leader && !lot.dropped.length) return null;
+  return (
+    <p className="duel-line">
+      {leader && challenger ? <span><b>{code(leader)}</b> v <b>{code(challenger)}</b></span> : leader ? <span><b>{code(leader)}</b> leads</span> : null}
+      {lot.dropped.length > 0 && <span>Out: {lot.dropped.map(code).join(", ")}</span>}
+    </p>
+  );
+}
+
 export default function LiveBoard() {
-  const { state: s, status, error } = useAuction();
+  // The OBS overlay is on the stream: it gets the same instant updates as the admin.
+  const [obs] = useState(() => typeof location !== "undefined" && new URLSearchParams(location.search).has("obs"));
+  const { state: s, status, error } = useAuction({ priority: obs });
   const seen = useRef<number | null>(null);
   const [stamp, setStamp] = useState<AuctionEvent | null>(null);
   const [said, setSaid] = useState("");
@@ -252,6 +270,7 @@ export default function LiveBoard() {
             <h2 id="bids-h" className="side-h">
               Bids
             </h2>
+            {s.lot && <ContestLine s={s} />}
             {hist.length ? (
               <ol className="ladder">
                 {hist.map((b, i) => {
@@ -316,7 +335,8 @@ export default function LiveBoard() {
               >
                 <span className="code">{t.short}</span>
                 {leading && <span className="flag">Bidding</span>}
-                <b className="num">{money(t.remaining)}</b>
+                {/* While a team leads, its bid is on hold: shown off the purse, back if outbid. */}
+                <b className="num" title={leading ? `${money(s.lot!.bid)} on hold` : undefined}>{money(t.remaining - onHold(s, t.id))}</b>
                 <span className="sq num">
                   {t.count}/{s.settings.maxSquad} · {t.overseas} OS
                 </span>

@@ -1087,3 +1087,81 @@
 @layer utilities {
   .hidden { display: none !important; }
 }
+
+@layer components {
+  /* ---------- team bidding (/my): bid-first layout ---------- */
+  .my-bid { gap: 1rem; max-inline-size: 64rem; }
+  .my-strip {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem;
+    padding: 0.75rem 1rem; background: var(--surface); border-inline-start: 0.5rem solid var(--c);
+    & .who { display: flex; align-items: center; gap: 0.75rem; min-inline-size: 0; }
+    & .who .code {
+      display: grid; place-items: center; min-inline-size: 3.2rem; block-size: 2.6rem; padding-inline: 0.4rem;
+      background: var(--c); color: var(--on-c); font: 800 1.3rem/1 var(--font-display); clip-path: polygon(0 0, 100% 0, 88% 100%, 0 100%);
+    }
+    & .who b { display: block; font: 700 1.1rem/1.1 var(--font-display); text-transform: uppercase; letter-spacing: 0.02em; }
+    & .who .small { color: var(--text-3); }
+    & dl { display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; margin: 0; }
+    & dl > div { display: grid; align-content: start; }
+    & dt { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-3); }
+    & dd { margin: 0; font: 800 1.35rem/1.1 var(--font-display); }
+    & dd.big { font-size: 1.7rem; color: var(--accent); }
+    & dd.sub { font: 500 0.75rem/1.3 var(--font-body); color: var(--text-3); }
+    & .held dd.big { color: var(--warn); }
+    & .held dd.sub { color: var(--warn); }
+  }
+  .bid-console {
+    display: grid; grid-template-columns: 1fr auto; gap: 0.6rem 1.5rem; align-items: end;
+    padding: 1rem 1.25rem 1.25rem; background: var(--surface);
+    border-block-start: 0.35rem solid var(--c, var(--border-strong));
+    & .kicker { font: 700 0.75rem/1.2 var(--font-body); letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-3); }
+    & .otb-name { margin-block: 0.2rem; }
+    & .price { display: grid; justify-items: end; gap: 0.2rem; }
+    & .price > span:first-child { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-3); }
+    & .price b { font: 800 clamp(2.4rem, 1.8rem + 2.5vw, 3.6rem)/0.9 var(--font-display); color: var(--accent); }
+    & .who-leads { display: flex; gap: 0.4rem; align-items: center; }
+    & .call-tag { padding: 0.1rem 0.45rem; background: var(--warn); color: #1d1200; font: 800 0.8rem/1.4 var(--font-display); text-transform: uppercase; }
+    & .contest, & .bid-panel { grid-column: 1 / -1; }
+    &.idle { grid-template-columns: 1fr; align-items: start; }
+    & .idle-line { font: 800 1.6rem/1.1 var(--font-display); text-transform: uppercase; }
+  }
+  .contest {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.35rem 1rem;
+    padding-block-start: 0.6rem; border-block-start: 1px solid var(--border);
+    & > span:first-child { font: 800 1.2rem/1 var(--font-display); text-transform: uppercase; letter-spacing: 0.02em; }
+  }
+  .bid-panel { display: grid; gap: 0.6rem; }
+  .bid-actions { display: flex; gap: 0.5rem; }
+  .bid-btn {
+    flex: 1 1 auto; min-block-size: 4.25rem;
+    font: 800 clamp(1.5rem, 1.1rem + 1.6vw, 2.1rem)/1 var(--font-display); text-transform: uppercase; letter-spacing: 0.02em;
+    touch-action: manipulation; /* no double-tap zoom on phones */
+  }
+  .bid-btn.leading:disabled { opacity: 1; background: var(--ok); border-color: var(--ok); color: var(--green-ink); cursor: default; }
+  .drop-btn { flex: 0 0 auto; min-block-size: 4.25rem; padding-inline: 1.1rem; }
+  .bid-panel .limit {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.6rem; font-size: 0.9rem;
+    & > span:first-child { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-3); }
+    & b { font: 800 1.15rem/1 var(--font-display); }
+    & .small { flex-basis: 100%; }
+  }
+  @media (width < 40rem) {
+    .bid-console { grid-template-columns: 1fr; }
+    .bid-console .price { justify-items: start; }
+    /* The Bid button stays under the thumb while scrolling the squad. */
+    .bid-actions {
+      position: sticky; inset-block-end: 0; z-index: 5;
+      margin-inline: -1.25rem; padding: 0.6rem 1.25rem calc(0.6rem + env(safe-area-inset-bottom));
+      background: color-mix(in oklab, var(--surface) 92%, transparent); backdrop-filter: blur(6px);
+      border-block-start: 1px solid var(--border);
+    }
+    .my-strip dl { gap: 0.5rem 1.25rem; }
+  }
+  .duel-line {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.75rem; font-size: 0.85rem; color: var(--text-2);
+    & b { color: var(--text-1); }
+  }
+  .banner-warn { padding: 0.6rem 1rem; background: color-mix(in oklab, var(--warn) 14%, transparent); border-inline-start: 3px solid var(--warn); font-weight: 600; }
+  .backup-box { display: grid; gap: 0.6rem; }
+  .backup-box textarea { min-block-size: 8rem; font-family: ui-monospace, monospace; }
+}
