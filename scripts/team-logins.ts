@@ -4,6 +4,12 @@
 // The plain passwords are written only to team-logins.local.txt (git-ignored) for the
 // admin to hand out. Nothing secret is printed to the terminal.
 //
+// Memorable passwords: put a pattern per team in team-password-themes.local.json
+// (git-ignored, so the patterns never reach the public repo), e.g.
+//   { "XYZ": "xyz!your-own-words#1999_{R}" }      (made-up example)
+// {R} becomes 4 random characters (a letter, then 3 letters/digits) each time.
+// Teams without a pattern get a fully random password.
+//
 //   npm run team-logins                     add logins for teams that have none yet
 //   npm run team-logins -- --team csk,mi    new passwords for these teams (old ones stop working)
 //   npm run team-logins -- --all            new passwords for every team
@@ -11,6 +17,17 @@
 import { randomInt } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { envTeamLogins, hashPassword, newTeamPassword } from "../lib/session";
+
+const THEMES_PATH = "team-password-themes.local.json";
+const themes: Record<string, string> = existsSync(THEMES_PATH) ? JSON.parse(readFileSync(THEMES_PATH, "utf8")) : {};
+const UPPER = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+const tail = () => UPPER[randomInt(UPPER.length)] + Array.from({ length: 3 }, () => (UPPER + "23456789")[randomInt(UPPER.length + 8)]).join("");
+function themedPassword(code: string): string {
+  const theme = themes[code];
+  if (!theme) return newTeamPassword();
+  if (!theme.includes("{R}")) console.warn(`${THEMES_PATH}: ${code} has no {R}; adding the random part at the end.`);
+  return theme.includes("{R}") ? theme.replace("{R}", tail()) : `${theme}-${tail()}`;
+}
 
 const preset = JSON.parse(readFileSync(new URL("../data/preset-ipl-2027.json", import.meta.url), "utf8")) as { teams: { code: string; name: string }[] };
 const args = process.argv.slice(2);
@@ -53,7 +70,7 @@ for (const t of preset.teams) {
     continue;
   }
   const username = have?.username ?? `${id}-${randomSuffix()}`;
-  const password = newTeamPassword();
+  const password = themedPassword(code);
   block.push(`TEAM_${key(code)}_USERNAME=${username}`, `TEAM_${key(code)}_PASSWORD_HASH=${hashPassword(password)}`);
   plain.set(code, `${code.padEnd(5)} username: ${username.padEnd(12)} password: ${password}    (${t.name})`);
   changed.push(code);

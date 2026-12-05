@@ -8,3 +8,4 @@ next-env.d.ts
 .vercel
 .next-e2e/
 team-logins.local.txt
+team-password-themes.local.json
