@@ -2,80 +2,109 @@
 import Link from "next/link";
 import { useEffect } from "react";
 import { money, playerById, teamById, teamStats, type State } from "@/lib/engine";
+import { onColor } from "@/lib/format";
 import { useAuction } from "@/lib/useAuction";
-import { Nav, PlayerTags, SetupNotice, TeamBadge, teamVars, TopBar } from "./ui";
+import { memberNames, useRoster, useViewer, type Roster } from "@/lib/useViewer";
+import { BoughtTable, RetainedList, TeamBand, TeamStatLine } from "./TeamParts";
+import { Nav, SetupNotice, Stat, TeamBadge, TopBar } from "./ui";
 
-function Overview({ s }: { s: State }) {
+function Overview({ s, roster }: { s: State; roster: Roster | null }) {
   const spent = s.sales.reduce((n, x) => n + x.price, 0);
-  const top = [...s.sales].sort((a, b) => b.price - a.price).slice(0, 5);
+  const top = [...s.sales].sort((a, b) => b.price - a.price).slice(0, 10);
   const unsold = s.players.filter((p) => p.status === "unsold");
+  const teams = s.teams.map((team) => teamStats(s, team.id)!);
+  const maxPurse = Math.max(1, ...teams.map((t) => t.purse));
   return (
     <>
-      <div className="stats">
-        <div><span>Players sold</span><b>{s.sales.length}</b></div>
-        <div><span>Total spent</span><b>{money(spent)}</b></div>
-        <div><span>Unsold</span><b>{unsold.length}</b></div>
-        <div><span>Still in pool</span><b>{s.players.filter((p) => p.status === "available").length}</b></div>
-      </div>
-      <section className="team-cards" aria-label="Teams">
-        {s.teams.map((team) => {
-          const t = teamStats(s, team.id)!;
-          const pct = Math.min(100, Math.round((t.spent / t.purse) * 100) || 0);
-          const best = t.squad.find((x) => !x.retained);
-          return (
-            <Link key={t.id} className="team-card" href={`/teams/${encodeURIComponent(t.id)}`} style={teamVars(t.color)}>
-              <header>
-                <h3>{t.name}</h3>
-                {t.owner && <span className="owner">{t.owner}</span>}
-              </header>
-              <div className="body">
-                <div className="row">
-                  <span className="muted">Purse left</span>
-                  <b className="purse num">{money(t.remaining)}</b>
-                </div>
-                <div className="meter" role="img" aria-label={`${pct}% of auction purse spent`}><i style={{ inlineSize: `${pct}%` }} /></div>
-                <div className="row"><span className="muted">Squad</span><span className="num">{t.count}/{s.settings.maxSquad} · {t.overseas} OS · {t.bought} bought</span></div>
-                <div className="row"><span className="muted">Top buy</span><span>{best ? `${best.player.name} · ${money(best.price)}` : "—"}</span></div>
-              </div>
-            </Link>
-          );
-        })}
+      <dl className="statline">
+        <Stat label="Players sold" value={s.sales.length} />
+        <Stat label="Total spent" value={money(spent)} />
+        <Stat label="Unsold" value={unsold.length} />
+        <Stat label="Still in pool" value={s.players.filter((p) => p.status === "available").length} />
+      </dl>
+
+      <section aria-labelledby="purses">
+        <header className="sec-head">
+          <h2 id="purses">Teams</h2>
+          <span>Purse left after retentions and buys</span>
+        </header>
+        <div className="table-wrap stack" role="region" aria-labelledby="purses" tabIndex={0}>
+          <table className="data standings">
+            <thead>
+              <tr>
+                <th scope="col">Team</th>
+                <th scope="col" className="r">Purse left</th>
+                <th scope="col" className="r">Spent</th>
+                <th scope="col" className="r">Squad</th>
+                <th scope="col" className="r">OS</th>
+                <th scope="col">Top buy</th>
+              </tr>
+            </thead>
+            <tbody>
+              {teams.map((t) => {
+                const best = t.squad.find((x) => !x.retained);
+                const members = memberNames(roster, t.id);
+                return (
+                  <tr key={t.id} style={{ "--c": t.color, "--on-c": onColor(t.color) } as React.CSSProperties}>
+                    <th scope="row">
+                      <Link className="team-cell" href={`/teams/${encodeURIComponent(t.id)}`}>
+                        <span className="code">{t.short}</span>
+                        <span>
+                          <span className="tname">{t.name}</span>
+                          {(members.length > 0 || t.owner) && <span className="tmembers">{members.length ? members.join(", ") : t.owner}</span>}
+                        </span>
+                      </Link>
+                    </th>
+                    <td className="r" data-label="Purse left">
+                      <b className="num purse">{money(t.remaining)}</b>
+                      <span className="bar" aria-hidden="true"><i style={{ inlineSize: `${Math.max(0, (t.remaining / maxPurse) * 100)}%` }} /></span>
+                    </td>
+                    <td className="r num" data-label="Spent">{money(t.spent)}</td>
+                    <td className="r num" data-label="Squad">{t.count}/{s.settings.maxSquad}</td>
+                    <td className="r num" data-label="OS">{t.overseas}/{s.settings.maxOverseas}</td>
+                    <td data-label="Top buy">{best ? <>{best.player.name} <span className="num muted">{money(best.price)}</span></> : <span className="muted">—</span>}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       </section>
-      <section className="panel">
-        <h2>Most expensive</h2>
+
+      <section aria-labelledby="top">
+        <header className="sec-head">
+          <h2 id="top">Most expensive buys</h2>
+        </header>
         {top.length ? (
-          <div className="table-wrap" role="region" aria-label="Most expensive players" tabIndex={0}>
-            <table>
-              <tbody>
-                {top.map((x, i) => {
-                  const t = teamById(s, x.team);
-                  return (
-                    <tr key={x.id}>
-                      <td className="muted num">{i + 1}</td>
-                      <th scope="row">{playerById(s, x.playerId)?.name}</th>
-                      <td>{t && <TeamBadge team={t} />}</td>
-                      <td className="r num"><b>{money(x.price)}</b></td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+          <ol className="ranked">
+            {top.map((x) => {
+              const t = teamById(s, x.team);
+              return (
+                <li key={x.id}>
+                  <span className="pname">{playerById(s, x.playerId)?.name}</span>
+                  {t && <TeamBadge team={t} />}
+                  <b className="num">{money(x.price)}</b>
+                </li>
+              );
+            })}
+          </ol>
         ) : (
           <p className="muted">No sales yet.</p>
         )}
       </section>
+
       {unsold.length > 0 && (
-        <details className="panel">
+        <details className="fold">
           <summary>Unsold players ({unsold.length})</summary>
-          <p className="muted" style={{ marginBlockStart: "0.75rem" }}>{unsold.map((p) => p.name).join(", ")}</p>
+          <p className="muted">{unsold.map((p) => p.name).join(", ")}</p>
         </details>
       )}
     </>
   );
 }
 
-function Detail({ s, id }: { s: State; id: string }) {
+function Detail({ s, id, roster }: { s: State; id: string; roster: Roster | null }) {
+  const viewer = useViewer();
   const t = teamStats(s, id);
   if (!t)
     return (
@@ -83,57 +112,25 @@ function Detail({ s, id }: { s: State; id: string }) {
         Team not found. <Link href="/teams">All teams</Link>
       </p>
     );
-  const need = Math.max(0, s.settings.minSquad - t.count);
+  const mine = viewer?.member?.team === t.id;
+  const share = mine ? "/my/share" : viewer?.admin ? `/share?team=${encodeURIComponent(t.id)}` : null;
+  const members = memberNames(roster, t.id);
   return (
     <>
       <p><Link href="/teams" className="back">← All teams</Link></p>
-      <section className="team-hero" style={teamVars(t.color)}>
-        <div>
-          <h1>{t.name}</h1>
-          {t.owner && <p>Owner: {t.owner}</p>}
-        </div>
-        <Link className="btn primary lg" href={`/share?team=${encodeURIComponent(t.id)}`}>Create share post</Link>
-      </section>
-      <div className="stats">
-        <div><span>Purse left</span><b>{money(t.remaining)}</b></div>
-        <div><span>Auction spend</span><b>{money(t.spent)}</b></div>
-        <div><span>Squad</span><b>{t.count}/{s.settings.maxSquad}</b></div>
-        <div><span>Retained / bought</span><b>{t.retainedCount} / {t.bought}</b></div>
-        <div><span>Overseas</span><b>{t.overseas}/{s.settings.maxOverseas}</b></div>
-        <div><span>Keepers</span><b>{t.keepers}</b></div>
-        <div><span>Needs</span><b>{need ? `${need} more` : "✓ Min squad"}</b></div>
-      </div>
-      <section className="panel">
-        <h2 id="squad-title">Squad</h2>
-        {t.squad.length ? (
-          <div className="table-wrap stack" role="region" aria-labelledby="squad-title" tabIndex={0}>
-            <table>
-              <thead>
-                <tr><th>#</th><th>Player</th><th>How</th><th className="r">Base</th><th className="r">Price</th></tr>
-              </thead>
-              <tbody>
-                {t.squad.map((x, i) => (
-                  <tr key={x.id}>
-                    <td className="muted num" data-label="No.">{i + 1}</td>
-                    <th scope="row">{x.player.name}<PlayerTags p={x.player} /></th>
-                    <td data-label="How">{x.retained ? <span className="tag">{x.traded ? "Retained · traded in" : "Retained"}</span> : <span className="tag new">Auction buy</span>}</td>
-                    <td className="r num muted" data-label="Base">{x.player.base ? money(x.player.base) : ""}</td>
-                    <td className="r num" data-label="Price"><b>{money(x.price)}</b></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <p className="muted">No players yet.</p>
-        )}
-      </section>
+      <TeamBand t={t} members={members.length ? members : t.owner ? [t.owner] : []}>
+        {share && <Link className="btn band-btn" href={share}>Make share post</Link>}
+      </TeamBand>
+      <TeamStatLine s={s} t={t} />
+      <BoughtTable s={s} t={t} />
+      <RetainedList t={t} />
     </>
   );
 }
 
 export default function TeamsView({ teamId }: { teamId?: string }) {
   const { state: s, status, error } = useAuction();
+  const { roster } = useRoster();
   const team = s && teamId ? teamById(s, teamId) : undefined;
   useEffect(() => {
     if (s) document.title = team ? `${team.name} — ${s.settings.title}` : `Teams — ${s.settings.title}`;
@@ -143,8 +140,8 @@ export default function TeamsView({ teamId }: { teamId?: string }) {
       <TopBar title={s?.settings.title} subtitle="Teams & squads" phase={s?.phase} status={status}>
         <Nav active="/teams" />
       </TopBar>
-      <main className="teams-wrap">
-        {!s ? <SetupNotice status={status} error={error} /> : teamId ? <Detail s={s} id={teamId} /> : <Overview s={s} />}
+      <main className="page">
+        {!s ? <SetupNotice status={status} error={error} /> : teamId ? <Detail s={s} id={teamId} roster={roster} /> : <Overview s={s} roster={roster} />}
       </main>
     </>
   );

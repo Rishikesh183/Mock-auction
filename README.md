@@ -1,19 +1,22 @@
 # IPL 2027 Mock Auction
 
-Live mock-auction website for a streamed auction. The admin runs the auction from `/admin` (bids are called out on Google Meet and entered by the admin). Viewers watch `/` live, teams appear on `/teams`, and after the auction each participant makes a share post on `/share`.
+Live mock-auction website for a streamed auction. The admin runs the auction from `/admin` (bids are called out on Google Meet and entered by the admin). Viewers watch `/` live and teams appear on `/teams`. Each team's members (up to 4) log in to **My team** (`/my`) to follow their purse, buys and max bid live, and to make their own team's share post.
 
 Built like auction-tracker: **Next.js 15 (App Router) + Supabase** (Postgres + Realtime).
 
 | Page | Who | What |
 |---|---|---|
 | `/` | everyone | Live board: player on the block, current bid, leader, bid history, purses. `/?obs` = transparent overlay for OBS. |
-| `/teams`, `/teams/<id>` | everyone | Squads (retained + bought), purse left, overseas count. |
-| `/share?team=<id>` | participants | Squad post (4:5, 1:1, 9:16) as PNG, with team, dark or light style. Watermark can be switched off. |
+| `/teams`, `/teams/<id>` | everyone | Purse table for all teams; per team: buys (price, base, bids), retained players, squad/overseas counts. |
+| `/login` | team members | The team's shared **username + password** (from the environment), or a member's own PIN / invite link. |
+| `/my` | team members | Live "My team": purse left, **max bid now**, what you can do about the player on the block, buys, retained. |
+| `/my/share` | team members | Squad post for **your own team only** (4:5, 1:1, 9:16) as PNG; team-colour, dark or light. |
+| `/share?team=<id>` | admin | Squad post for any team (e.g. for the stream). Members are sent to `/my/share`, others to `/login`. |
 | `/admin` | admin | Pick players, enter bids, sold/unsold, fix mistakes, teams, players, settings, export. |
 
 ## How live updates work
 
-* All auction data lives in 6 Supabase tables (`mock_meta`, `mock_lot`, `mock_teams`, `mock_players`, `mock_sales`, `mock_log`).
+* All auction data lives in 6 Supabase tables (`mock_meta`, `mock_lot`, `mock_teams`, `mock_players`, `mock_sales`, `mock_log`). A 7th, `mock_members` (team logins), is server-only: browsers can't read it at all.
 * The browser can only **read** them (row-level security). Every change goes through `/api/admin/action`, which checks the admin login, applies the auction rules (`lib/engine.ts`) and writes **only the changed rows** in one transaction (`mock_apply()` in `supabase/schema.sql`). If two changes collide, the later one is retried on fresh data. A bid made against an outdated price is rejected rather than doubled.
 * Viewers subscribe to Supabase Realtime (`postgres_changes`). A bid sends one small `mock_lot` row to each viewer, not the whole auction.
 * If Realtime drops, pages re-load a snapshot and poll every 5 s until it reconnects. They also re-sync when they notice a missed change.
@@ -45,6 +48,11 @@ Fill in:
 | `ADMIN_USERNAME` | admin login name |
 | `ADMIN_PASSWORD` | 10+ characters |
 | `ADMIN_SESSION_SECRET` | 32+ random characters: `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"` |
+| `TEAM_SESSION_SECRET` | optional, 32+ characters. Signs team-member logins and hashes their PINs. If empty, a key derived from `ADMIN_SESSION_SECRET` is used. Changing it logs everyone out and invalidates all PINs and invite links. |
+
+| `TEAM_<CODE>_USERNAME`, `TEAM_<CODE>_PASSWORD_HASH` | one shared login per team (e.g. `TEAM_CSK_…`). Generate with `npm run team-logins` (see below); never type the hash by hand. |
+
+**Quote values that contain `#`** (e.g. `ADMIN_PASSWORD="abc#123..."`): unquoted, everything after `#` is treated as a comment and silently dropped.
 
 ### 3. Run
 
@@ -61,15 +69,16 @@ Import the folder or repo into Vercel and add the same 6 environment variables (
 
 ## Running the auction (`/admin`)
 
-1. **Teams** tab: type each participant's name as owner. Purses and retained players are pre-filled.
-2. **Auction** tab → **▶ Start auction**.
-3. **N** (or ▶ Next in list) puts up the next player in official list order. You can also click any player, or use 🎲 random.
-4. Enter bids as they are called out:
+1. **Team accounts:** run `npm run team-logins`. It writes `TEAM_<CODE>_USERNAME` and `TEAM_<CODE>_PASSWORD_HASH` for every team into `.env` and the plain passwords into `team-logins.local.txt` (git-ignored). Send each team only its own line, then delete or safely store that file. Passwords are 16 random letters/digits per team (no pattern); each team's hash is scrypt with its own random salt, so the env never contains a password. `npm run team-logins -- --team csk` gives CSK a new password (their old sessions end); `-- --all` renews every team. Copy the `TEAM_*` lines into Vercel too.
+2. **Teams** tab → **Team logins** (optional, per person): add each team's members (up to 4). Each new member gets a 6-digit PIN and a one-tap invite link, shown once: use **Copy WhatsApp message** and send it. Lost it? **New PIN** makes new ones and logs the old ones out. 5 wrong PINs lock that member for 15 minutes (New PIN unlocks). Purses and retained players are pre-filled.
+3. **Auction** tab → **▶ Start auction**.
+4. **N** (or ▶ Next in list) puts up the next player in official list order. You can also click any player, or use 🎲 random.
+5. Enter bids as they are called out:
    * `1`–`0` select a team (in Teams tab order), then **Enter** bids the default increment.
    * **Q W E R T Y** = quick raises (+5 L, +10 L, +20 L, +25 L, +50 L, +1 Cr; change them in Settings).
    * Exact amount box: in lakhs or crores.
    * Or tick **Tap team = instant bid**.
-5. **G** going once / twice · **S** sold · **U** unsold · **Z** undo last bid · **Esc** clear the selected team.
+6. **G** going once / twice · **S** sold · **U** unsold · **Z** undo last bid · **Esc** clear the selected team.
 
 Rules: squad max 25, overseas max 8, can't bid more than the purse left. Bids that leave too little to reach the minimum squad (18 × ₹30 L reserve) ask for confirmation. Retained players count toward squad size and overseas, not toward the auction purse. Slab increments are +5 L below ₹1 Cr, +10 L below ₹2 Cr, +20 L below ₹5 Cr, then +25 L. These came from the original game and are not confirmed as official IPL increments; switch to a fixed increment in Settings if you prefer.
 

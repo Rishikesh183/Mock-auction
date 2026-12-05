@@ -257,6 +257,19 @@ export function reserveProblem(state: State, teamId: string, amount: number): st
   return null;
 }
 
+/**
+ * The most a team can bid right now without breaking a rule: purse left minus the
+ * reserve it must keep for the slots still needed to reach the minimum squad
+ * (when the reserve is enforced). 0 when the squad is full.
+ */
+export function maxBid(state: Pick<State, "teams" | "players" | "sales" | "settings">, teamId: string): number {
+  const t = teamStats(state, teamId);
+  if (!t || t.count >= state.settings.maxSquad) return 0;
+  if (!state.settings.enforceReserve) return Math.max(0, t.remaining);
+  const slots = Math.max(0, state.settings.minSquad - (t.count + 1));
+  return Math.max(0, t.remaining - slots * state.settings.reservePerSlot);
+}
+
 export function emptyState(): State {
   return {
     revision: 0,

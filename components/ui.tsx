@@ -20,7 +20,7 @@ export function PlayerTags({ p }: { p: Partial<Player> & { overseas: boolean; ke
   if (!p.overseas && !p.keeper && !p.role) return null;
   return (
     <span className="tags">
-      {p.overseas && <span className="tag os" title="Overseas">✈ OS</span>}
+      {p.overseas && <span className="tag os" title="Overseas">OS</span>}
       {p.keeper && <span className="tag wk" title="Wicketkeeper">WK</span>}
       {p.role && <span className="tag">{p.role}</span>}
     </span>
@@ -50,7 +50,7 @@ function Logo() {
   );
 }
 
-const LINKS = [["/", "Live"], ["/teams", "Teams"], ["/share", "Share post"]] as const;
+const LINKS = [["/", "Live"], ["/teams", "Teams"], ["/my", "My team"]] as const;
 
 export function Nav({ active }: { active: string }) {
   return (
@@ -62,8 +62,21 @@ export function Nav({ active }: { active: string }) {
   );
 }
 
+/** Label + big number, used in stat strips. */
+export function Stat({ label, value, sub, big }: { label: string; value: ReactNode; sub?: ReactNode; big?: boolean }) {
+  return (
+    <div className={big ? "stat big" : "stat"}>
+      <dt>{label}</dt>
+      <dd>
+        <b className="num">{value}</b>
+        {sub && <span>{sub}</span>}
+      </dd>
+    </div>
+  );
+}
+
 /** Page header shared by every page. */
-export function TopBar({ title, subtitle, phase, status, children }: { title?: string; subtitle?: string; phase?: Phase; status: LiveStatus; children?: ReactNode }) {
+export function TopBar({ title, subtitle, phase, status, children }: { title?: string; subtitle?: string; phase?: Phase; status?: LiveStatus; children?: ReactNode }) {
   return (
     <header className="topbar">
       <Link href="/" className="brand">
@@ -75,7 +88,7 @@ export function TopBar({ title, subtitle, phase, status, children }: { title?: s
       </Link>
       {phase && <PhasePill phase={phase} />}
       {children}
-      <ConnPill status={status} />
+      {status && <ConnPill status={status} />}
     </header>
   );
 }

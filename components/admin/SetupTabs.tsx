@@ -3,6 +3,7 @@ import { useState } from "react";
 import { money, teamById, teamStats, type Player, type Team } from "@/lib/engine";
 import { PlayerTags, TeamBadge } from "../ui";
 import { Field, LakhsInput, useAdmin } from "./context";
+import { MembersPanel } from "./Members";
 
 // ====================== TEAMS ======================
 const retainedText = (t?: Team) =>
@@ -113,6 +114,7 @@ export function TeamsTab() {
         </div>
       </div>
       <p className="muted small">Purse = money left for the auction, in lakhs. Retained players fill squad and overseas slots.</p>
+      <MembersPanel />
     </div>
   );
 }
@@ -368,7 +370,8 @@ export function SettingsTab({ onLogout }: { onLogout: () => void }) {
         {link("/", "Live board", "Share with viewers / capture in your stream.")}
         {link("/?obs", "OBS overlay", "Transparent background, no sidebar. Add as a Browser Source (1920×1080).")}
         {link("/teams", "Teams dashboard")}
-        {link("/share", "Share-post maker", "Participants pick their team and download a post.")}
+        {link("/login", "Team login", "Team members log in here (or with their invite link) to see My team and make their own share post.")}
+        {link("/share", "Share posts (admin)", "Make the squad post for any team, e.g. for the stream.")}
       </div>
       <div className="panel" style={{ display: "grid", gap: 10 }}>
         <h2>Export & danger zone</h2>

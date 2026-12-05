@@ -10,7 +10,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "build:preset": "node scripts/build-preset-2027.mjs",
-    "build:seed": "tsx scripts/build-seed.ts"
+    "build:seed": "tsx scripts/build-seed.ts",
+    "team-logins": "tsx scripts/team-logins.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",

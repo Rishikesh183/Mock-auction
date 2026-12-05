@@ -6,6 +6,8 @@
 --   * All writes go through the admin API routes, which call mock_apply() with the
 --     service role key. mock_apply() runs every change of one admin action in a
 --     single transaction and rejects it if another action got in first (revision check).
+--   * mock_members (team logins: PIN and invite-link hashes) is server-only: no
+--     anon/authenticated access at all.
 --   * Viewers get live updates from Supabase Realtime (postgres_changes): only the
 --     rows that changed are sent, e.g. one mock_lot row per bid.
 
@@ -143,7 +145,74 @@ begin
 end;
 $$;
 
+-- ---------- team members (private: only the server can read or write) ----------
+-- Up to 4 people per team log in to see "My team" and make their team's share post.
+-- PINs and invite-link tokens are stored only as HMAC hashes (keyed with a server secret).
+-- Bumping `version` logs that member out everywhere.
+create table if not exists mock_members (
+  id text primary key,
+  team_id text not null references mock_teams(id) on delete cascade,
+  name text not null,
+  pin_hash text not null,
+  link_hash text not null unique,
+  version int not null default 1,
+  failed int not null default 0,
+  locked_until timestamptz,
+  created_at timestamptz not null default now()
+);
+create index if not exists idx_mock_members_team on mock_members(team_id);
+create unique index if not exists idx_mock_members_name on mock_members(team_id, lower(name));
+
+create or replace function mock_members_limit()
+returns trigger
+language plpgsql
+set search_path = public
+as $$
+begin
+  perform pg_advisory_xact_lock(hashtext('mock_members:' || new.team_id));
+  if (select count(*) from mock_members where team_id = new.team_id) >= 4 then
+    raise exception 'mock_members: team % already has 4 members', new.team_id using errcode = '23514';
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists mock_members_limit on mock_members;
+create trigger mock_members_limit before insert on mock_members for each row execute function mock_members_limit();
+
+-- PIN check with lockout, in one transaction: 5 wrong PINs lock the member for 15 minutes.
+create or replace function mock_member_login(p_id text, p_pin_hash text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  m mock_members%rowtype;
+  v_failed int;
+begin
+  select * into m from mock_members where id = p_id for update;
+  if not found then
+    return jsonb_build_object('ok', false, 'reason', 'unknown');
+  end if;
+  if m.locked_until is not null and m.locked_until > now() then
+    return jsonb_build_object('ok', false, 'reason', 'locked', 'until', m.locked_until);
+  end if;
+  if m.pin_hash = p_pin_hash then
+    update mock_members set failed = 0, locked_until = null where id = p_id;
+    return jsonb_build_object('ok', true, 'team', m.team_id, 'name', m.name, 'version', m.version);
+  end if;
+  v_failed := m.failed + 1;
+  if v_failed >= 5 then
+    update mock_members set failed = 0, locked_until = now() + interval '15 minutes' where id = p_id;
+    return jsonb_build_object('ok', false, 'reason', 'locked', 'until', now() + interval '15 minutes');
+  end if;
+  update mock_members set failed = v_failed, locked_until = null where id = p_id;
+  return jsonb_build_object('ok', false, 'reason', 'wrong', 'left', 5 - v_failed);
+end;
+$$;
+
 -- ---------- access: public read, no public writes ----------
+alter table mock_members enable row level security; -- no policies: anon/authenticated see nothing
 alter table mock_meta enable row level security;
 alter table mock_lot enable row level security;
 alter table mock_teams enable row level security;
@@ -165,6 +234,7 @@ drop policy if exists "public read" on mock_log;
 create policy "public read" on mock_log for select using (true);
 
 revoke execute on function mock_apply(int, jsonb) from public;
+revoke execute on function mock_member_login(text, text) from public;
 do $$
 begin
   if exists (select 1 from pg_roles where rolname = 'anon') then
@@ -176,6 +246,11 @@ begin
     grant select, insert, update, delete on mock_meta, mock_lot, mock_teams, mock_players, mock_sales, mock_log to service_role;
     revoke execute on function mock_apply(int, jsonb) from anon, authenticated;
     grant execute on function mock_apply(int, jsonb) to service_role;
+    -- Members (PIN hashes) are server-only. Older projects auto-grant new tables to anon: revoke explicitly.
+    revoke all on mock_members from anon, authenticated;
+    grant select, insert, update, delete on mock_members to service_role;
+    revoke execute on function mock_member_login(text, text) from anon, authenticated;
+    grant execute on function mock_member_login(text, text) to service_role;
   end if;
 end $$;
 

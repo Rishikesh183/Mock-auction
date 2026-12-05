@@ -1,5 +1,7 @@
-// Draws the squad share post onto a canvas (ported from the original share page).
-import { money, teamStats, type State } from "./engine";
+// Draws a team's squad share post onto a canvas.
+// Layout: team-colour band (name + members) → purse stats → auction buys (the story
+// of the day, biggest first) → retained players in a compact grid → watermark.
+import { money, teamStats, type SquadEntry, type State } from "./engine";
 import { onColor } from "./format";
 
 const BASE_FONT = `"Segoe UI", system-ui, -apple-system, Roboto, sans-serif`;
@@ -15,32 +17,39 @@ export interface CardOptions {
   prices: boolean;
   stats: boolean;
   watermark: boolean;
+  /** Names of the team's members (shown under the team name). */
+  members?: string[];
   /** CSS font-family to draw with (the page's display font); falls back to system fonts. */
   font?: string;
 }
 
-function fit(ctx: CanvasRenderingContext2D, text: string, maxW: number, size: number, weight = 700, min = 14) {
+type Ctx = CanvasRenderingContext2D;
+const setFont = (ctx: Ctx, weight: number, size: number) => (ctx.font = `${weight} ${size}px ${FONT}`);
+
+/** Shrinks the font until `text` fits `maxW`, then truncates with an ellipsis. */
+function fit(ctx: Ctx, text: string, maxW: number, size: number, weight = 700, min = 14) {
   let s = size;
-  ctx.font = `${weight} ${s}px ${FONT}`;
-  while (ctx.measureText(text).width > maxW && s > min) {
-    s -= 2;
-    ctx.font = `${weight} ${s}px ${FONT}`;
-  }
+  setFont(ctx, weight, s);
+  while (ctx.measureText(text).width > maxW && s > min) setFont(ctx, weight, (s -= 2));
   if (ctx.measureText(text).width > maxW) {
     while (text.length > 1 && ctx.measureText(text + "…").width > maxW) text = text.slice(0, -1);
     text += "…";
   }
   return { text, size: s };
 }
-function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
-  ctx.beginPath();
-  ctx.roundRect(x, y, w, h, r);
+function spaced(ctx: Ctx, text: string, x: number, y: number, spacing: number) {
+  // Browsers without canvas letterSpacing simply draw without the extra spacing.
+  ctx.letterSpacing = `${spacing}px`;
+  ctx.fillText(text, x, y);
+  ctx.letterSpacing = "0px";
 }
 function mix(hex: string, other: string, t: number) {
   const a = parseInt(hex.slice(1), 16), b = parseInt(other.slice(1), 16);
   const c = [16, 8, 0].map((sh) => Math.round(((a >> sh) & 255) * (1 - t) + ((b >> sh) & 255) * t));
   return `rgb(${c.join(",")})`;
 }
+const tagsOf = (s: SquadEntry) =>
+  [s.player.overseas ? "OS" : "", s.player.keeper && !/keeper/i.test(s.player.role ?? "") ? "WK" : ""].filter(Boolean).join(" · ");
 
 export function drawCard(canvas: HTMLCanvasElement, S: State, o: CardOptions) {
   FONT = o.font ? `${o.font}, ${BASE_FONT}` : BASE_FONT;
@@ -49,176 +58,203 @@ export function drawCard(canvas: HTMLCanvasElement, S: State, o: CardOptions) {
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext("2d")!;
+  ctx.textBaseline = "alphabetic";
   if (!t) {
-    ctx.fillStyle = "#0b0e13";
+    ctx.fillStyle = "#0b0d12";
     ctx.fillRect(0, 0, W, H);
     return;
   }
-  const theme = o.theme;
-  const light = theme === "light";
-  const fg = light ? "#10131a" : "#ffffff";
-  const muted = light ? "#5b6472" : "rgba(255,255,255,0.7)";
+  const light = o.theme === "light";
   const accent = t.color;
+  const onAccent = onColor(accent);
+  const bg = o.theme === "team" ? mix(accent, "#07090d", 0.86) : light ? "#f3f1ea" : "#0b0d12";
+  const fg = light ? "#12151c" : "#ffffff";
+  const muted = light ? "#5d6573" : "rgba(255,255,255,0.62)";
+  const rule = light ? "rgba(0,0,0,0.12)" : "rgba(255,255,255,0.14)";
   const pad = 64;
+  const story = o.format === "story";
+  const square = o.format === "square";
 
-  // background
-  if (theme === "team") {
-    const g = ctx.createLinearGradient(0, 0, W * 0.4, H);
-    g.addColorStop(0, mix(accent, "#000000", 0.15));
-    g.addColorStop(0.55, mix(accent, "#0b0e13", 0.75));
-    g.addColorStop(1, "#07090d");
-    ctx.fillStyle = g;
-  } else ctx.fillStyle = light ? "#f6f4ef" : "#0b0e13";
+  ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
-  // decorative stripes
-  ctx.save();
-  ctx.globalAlpha = light ? 0.12 : 0.1;
-  ctx.fillStyle = light ? accent : "#ffffff";
-  for (let i = 0; i < 4; i++) {
-    ctx.beginPath();
-    ctx.moveTo(W - 380 + i * 90, 0);
-    ctx.lineTo(W - 330 + i * 90, 0);
-    ctx.lineTo(W - 630 + i * 90, H * 0.45);
-    ctx.lineTo(W - 680 + i * 90, H * 0.45);
-    ctx.fill();
-  }
-  ctx.restore();
-  if (theme !== "team") {
-    ctx.fillStyle = accent;
-    ctx.fillRect(0, 0, W, 14);
-  }
 
-  // header
-  let y = pad + 10;
-  ctx.textBaseline = "alphabetic";
-  ctx.fillStyle = muted;
-  let f = fit(ctx, S.settings.title.toUpperCase(), W - pad * 2 - 220, 30, 700);
-  ctx.fillText(f.text, pad, y + 24);
-  // headline pill
-  const headline = o.headline.trim().toUpperCase();
-  if (headline) {
-    ctx.font = `800 26px ${FONT}`;
-    const hw = ctx.measureText(headline).width + 40;
-    ctx.fillStyle = light ? accent : "#ffffff";
-    roundRect(ctx, W - pad - hw, y - 8, hw, 46, 23);
-    ctx.fill();
-    ctx.fillStyle = light ? onColor(accent) : "#0b0e13";
-    ctx.fillText(headline, W - pad - hw + 20, y + 24);
-  }
-  y += 50;
-  f = fit(ctx, t.name.toUpperCase(), W - pad * 2, o.format === "story" ? 104 : 92, 900, 40);
-  ctx.fillStyle = fg;
-  ctx.fillText(f.text, pad, y + f.size * 0.9);
-  y += f.size * 0.9 + 18;
-  if (t.owner) {
-    ctx.fillStyle = muted;
-    f = fit(ctx, `Owned by ${t.owner}`, W - pad * 2, 32, 600);
-    ctx.fillText(f.text, pad, y + 30);
-    y += 44;
-  }
-  y += 24;
+  // ---- team band (slanted bottom edge) ----
+  const members = (o.members?.length ? o.members : t.owner ? [t.owner] : []).join("  ·  ");
+  const bandH = (story ? 400 : square ? 268 : 316) + (members ? 0 : -40);
+  ctx.fillStyle = accent;
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(W, 0);
+  ctx.lineTo(W, bandH - 56);
+  ctx.lineTo(0, bandH);
+  ctx.closePath();
+  ctx.fill();
+  // darker sliver along the slant, like a broadcast lower-third
+  ctx.fillStyle = mix(accent, "#000000", 0.35);
+  ctx.beginPath();
+  ctx.moveTo(0, bandH);
+  ctx.lineTo(W, bandH - 56);
+  ctx.lineTo(W, bandH - 44);
+  ctx.lineTo(0, bandH + 12);
+  ctx.closePath();
+  ctx.fill();
 
-  // stats
+  let y = pad + 26;
+  ctx.fillStyle = onAccent;
+  ctx.globalAlpha = 0.8;
+  const kicker = [o.headline.trim(), S.settings.title].filter(Boolean).join("  ·  ").toUpperCase();
+  let f = fit(ctx, kicker, W - pad * 2, 26, 700);
+  spaced(ctx, f.text, pad, y, 3);
+  ctx.globalAlpha = 1;
+  y += 20;
+  f = fit(ctx, t.name.toUpperCase(), W - pad * 2, story ? 120 : square ? 96 : 108, 800, 44);
+  y += f.size * 0.92;
+  ctx.fillText(f.text, pad, y);
+  if (members) {
+    y += 52;
+    ctx.globalAlpha = 0.88;
+    f = fit(ctx, members, W - pad * 2 - 80, 32, 600, 18);
+    ctx.fillText(f.text, pad, y);
+    ctx.globalAlpha = 1;
+  }
+  y = bandH + 40;
+
+  // ---- stats ----
   if (o.stats) {
-    const items = [
-      ["SQUAD", String(t.count)],
-      ["AUCTION SPEND", money(t.spent)],
+    const items: [string, string][] = [
       ["PURSE LEFT", money(t.remaining)],
-      ["OVERSEAS", String(t.overseas)],
+      ["SPENT", money(t.spent)],
+      ["SQUAD", `${t.count}/${S.settings.maxSquad}`],
+      ["OVERSEAS", `${t.overseas}/${S.settings.maxOverseas}`],
     ];
-    const gap = 16;
-    const bw = (W - pad * 2 - gap * 3) / 4;
+    const cw = (W - pad * 2) / items.length;
     items.forEach(([label, value], i) => {
-      const x = pad + i * (bw + gap);
-      ctx.fillStyle = light ? "#ffffff" : "rgba(255,255,255,0.08)";
-      roundRect(ctx, x, y, bw, 104, 18);
-      ctx.fill();
+      const x = pad + i * cw + (i ? 24 : 0);
+      if (i) {
+        ctx.fillStyle = rule;
+        ctx.fillRect(pad + i * cw, y, 2, 92);
+      }
       ctx.fillStyle = muted;
-      ctx.font = `700 18px ${FONT}`;
-      ctx.fillText(label, x + 20, y + 36);
+      setFont(ctx, 700, 20);
+      spaced(ctx, label, x, y + 22, 2);
       ctx.fillStyle = fg;
-      const v = fit(ctx, value, bw - 40, 38, 800, 20);
-      ctx.fillText(v.text, x + 20, y + 82);
+      const v = fit(ctx, value, cw - 32, i === 0 ? 60 : 52, 800, 24);
+      ctx.fillText(v.text, x, y + 84);
     });
-    y += 104 + 30;
+    y += 92 + 36;
   }
 
-  // squad list
-  const wmH = o.watermark && S.settings.watermark ? 70 : 0;
-  const bottom = H - pad - wmH;
-  const squad = t.squad;
-  const avail = bottom - y;
-  if (!squad.length) {
+  // ---- layout of the two lists ----
+  const bought = t.squad.filter((x) => !x.retained);
+  const kept = t.squad.filter((x) => x.retained);
+  const showWm = o.watermark && !!S.settings.watermark;
+  const legend = kept.some((s) => s.player.overseas) ? "* overseas" : "";
+  const bottom = H - pad - (showWm || legend ? 56 : 0);
+  const headH = 58;
+  const avail = bottom - y - (bought.length || !kept.length ? headH : 0) - (kept.length ? headH + 12 : 0);
+  const configs = [
+    [1, 2], [1, 3], [2, 3], [2, 4],
+  ];
+  let best = { bc: 1, kc: 2, k: 0 };
+  for (const [bc, kc] of configs) {
+    const need = Math.ceil(bought.length / bc) * 64 + Math.ceil(kept.length / kc) * 44 || 1;
+    const k = Math.min(1.3, avail / need); // grow rows a little to fill tall formats
+    best = { bc, kc, k };
+    if (k >= 0.8) break;
+  }
+  const rb = 64 * best.k;
+  const rk = 44 * best.k;
+
+  const sectionHead = (label: string, right: string) => {
+    ctx.fillStyle = accent;
+    ctx.fillRect(pad, y + 8, 8, 30);
+    ctx.fillStyle = fg;
+    setFont(ctx, 800, 30);
+    spaced(ctx, label, pad + 22, y + 36, 2);
     ctx.fillStyle = muted;
-    ctx.font = `600 36px ${FONT}`;
-    ctx.fillText("No players bought yet.", pad, y + 60);
-  } else {
-    const cols = squad.length * 58 <= avail ? 1 : 2;
-    const perCol = Math.ceil(squad.length / cols);
-    const rowH = Math.min(cols === 1 ? 70 : 64, avail / perCol);
-    const colGap = 24;
-    const colW = (W - pad * 2 - colGap * (cols - 1)) / cols;
-    const size = Math.max(16, Math.min(32, rowH * 0.42));
-    const topBuy = squad.find((x) => !x.retained);
-    squad.forEach((s, i) => {
-      const col = Math.floor(i / perCol);
-      const row = i % perCol;
-      const x = pad + col * (colW + colGap);
-      const ry = y + row * rowH;
-      const top = s === topBuy;
-      const hi = theme === "team" ? "#ffffff" : accent;
-      ctx.fillStyle = top ? hi : light ? "#ffffff" : "rgba(255,255,255,0.06)";
-      roundRect(ctx, x, ry + 3, colW, rowH - 6, Math.min(14, rowH / 3));
-      ctx.fill();
-      const txt = top ? (theme === "team" ? "#10131a" : onColor(accent)) : fg;
-      const mid = ry + rowH / 2 + size * 0.35;
-      // index
-      ctx.fillStyle = top ? txt : muted;
-      ctx.font = `700 ${size * 0.8}px ${FONT}`;
-      ctx.fillText(String(i + 1).padStart(2, "0"), x + 16, mid);
-      // tags
-      const tags = ([s.player?.overseas ? "OS" : null, s.player?.keeper ? "WK" : null, s.retained ? (s.traded ? "TRADED" : "RTN") : "NEW"].filter(Boolean) as string[]);
-      ctx.font = `800 ${size * 0.55}px ${FONT}`;
-      const tagW = tags.reduce((n, tg) => n + ctx.measureText(tg).width + 18, 0);
-      // price
+    setFont(ctx, 700, 26);
+    const w = ctx.measureText(right).width;
+    ctx.fillText(right, W - pad - w, y + 36);
+    y += headH;
+  };
+
+  // ---- auction buys ----
+  if (bought.length || !kept.length) {
+    sectionHead("BOUGHT AT AUCTION", o.prices && bought.length ? `${bought.length}  ·  ${money(t.spent)}` : String(bought.length));
+    if (!bought.length) {
+      ctx.fillStyle = muted;
+      setFont(ctx, 600, 32);
+      ctx.fillText("No buys yet.", pad, y + 30);
+    }
+    const perCol = Math.ceil(bought.length / best.bc);
+    const gap = 32;
+    const colW = (W - pad * 2 - gap * (best.bc - 1)) / best.bc;
+    const size = Math.max(16, Math.min(40, rb * 0.5));
+    bought.forEach((s, i) => {
+      const x = pad + Math.floor(i / perCol) * (colW + gap);
+      const ry = y + (i % perCol) * rb;
+      const mid = ry + rb / 2 + size * 0.36;
+      // row: rule, name, tags, price
+      ctx.fillStyle = rule;
+      ctx.fillRect(x, ry + rb - 1, colW, 1);
       let priceW = 0;
       if (o.prices) {
-        ctx.font = `800 ${size}px ${FONT}`;
+        setFont(ctx, 800, size * 1.05);
         const pr = money(s.price);
         priceW = ctx.measureText(pr).width;
-        ctx.fillStyle = txt;
-        ctx.fillText(pr, x + colW - 16 - priceW, mid);
+        ctx.fillStyle = fg;
+        ctx.fillText(pr, x + colW - priceW, mid);
       }
-      // name
-      const nameX = x + 16 + size * 1.6;
-      const maxName = colW - (nameX - x) - priceW - tagW - 40;
-      ctx.fillStyle = txt;
-      const n = fit(ctx, s.player?.name ?? s.playerId, maxName, size, 700, 12);
-      ctx.fillText(n.text, nameX, mid);
-      let tx = nameX + ctx.measureText(n.text).width + 10;
-      ctx.font = `800 ${size * 0.55}px ${FONT}`;
-      for (const tg of tags) {
-        const w = ctx.measureText(tg).width + 12;
-        ctx.globalAlpha = 0.85;
-        ctx.strokeStyle = txt;
-        ctx.lineWidth = 2;
-        roundRect(ctx, tx, mid - size * 0.62, w, size * 0.78, 6);
-        ctx.stroke();
-        ctx.globalAlpha = 1;
-        ctx.fillStyle = txt;
-        ctx.fillText(tg, tx + 6, mid - size * 0.06);
-        tx += w + 6;
+      const tags = [s.player.role, tagsOf(s)].filter(Boolean).join(" · ").toUpperCase();
+      setFont(ctx, 700, size * 0.58);
+      const tagW = tags ? ctx.measureText(tags).width + 16 : 0;
+      ctx.fillStyle = fg;
+      const n = fit(ctx, s.player.name, colW - priceW - tagW - 24, size, 700, 12);
+      ctx.fillText(n.text, x, mid);
+      if (tags) {
+        const nx = x + ctx.measureText(n.text).width + 14;
+        ctx.fillStyle = muted;
+        setFont(ctx, 700, size * 0.58);
+        spaced(ctx, tags, nx, mid - 1, 1);
       }
     });
+    y += perCol * rb + 12;
   }
 
-  // watermark
-  if (wmH) {
-    ctx.fillStyle = light ? "rgba(0,0,0,0.12)" : "rgba(255,255,255,0.16)";
-    ctx.fillRect(pad, H - pad - 34, W - pad * 2, 2);
-    ctx.fillStyle = muted;
-    const wm = fit(ctx, S.settings.watermark, W - pad * 2, 24, 600);
-    const ww = ctx.measureText(wm.text).width;
-    ctx.fillText(wm.text, (W - ww) / 2, H - pad + 6);
+  // ---- retained ----
+  if (kept.length) {
+    sectionHead("RETAINED", String(kept.length));
+    const perCol = Math.ceil(kept.length / best.kc);
+    const gap = 28;
+    const colW = (W - pad * 2 - gap * (best.kc - 1)) / best.kc;
+    const size = Math.max(14, Math.min(30, rk * 0.52));
+    kept.forEach((s, i) => {
+      const x = pad + Math.floor(i / perCol) * (colW + gap);
+      const ry = y + (i % perCol) * rk;
+      const mid = ry + rk / 2 + size * 0.36;
+      let priceW = 0;
+      if (o.prices) {
+        setFont(ctx, 600, size * 0.85);
+        const pr = money(s.price);
+        priceW = ctx.measureText(pr).width + 10;
+        ctx.fillStyle = muted;
+        ctx.fillText(pr, x + colW - priceW + 10, mid);
+      }
+      ctx.fillStyle = fg;
+      const name = s.player.overseas ? `${s.player.name} *` : s.player.name;
+      const n = fit(ctx, name, colW - priceW - 8, size, 600, 12);
+      ctx.fillText(n.text, x, mid);
+    });
+    y += perCol * rk;
+  }
+
+  // ---- footer ----
+  ctx.fillStyle = muted;
+  setFont(ctx, 600, 20);
+  if (legend) ctx.fillText(legend, pad, H - pad + 4);
+  if (showWm) {
+    const w = fit(ctx, S.settings.watermark, W - pad * 2 - 200, 22, 700);
+    const ww = ctx.measureText(w.text).width;
+    ctx.fillText(w.text, W - pad - ww, H - pad + 4);
   }
 }

@@ -142,8 +142,44 @@ test("grants: anon reads only, service_role reads and writes (new Supabase proje
     expect(await as("service_role", `select * from ${t}`)).toBe("ok");
   }
   expect(await as("anon", "update mock_meta set phase = 'live'")).toMatch(/permission denied/);
+  // members hold PIN hashes: server only
+  expect(await as("anon", "select * from mock_members")).toMatch(/permission denied/);
+  expect(await as("authenticated", "select * from mock_members")).toMatch(/permission denied/);
+  expect(await as("anon", "select mock_member_login('x', 'y')")).toMatch(/permission denied/);
+  expect(await as("service_role", "select * from mock_members")).toBe("ok");
+  expect(await as("service_role", "select mock_member_login('x', 'y')")).toBe("ok");
   expect(await as("anon", `select mock_apply(0, '{}'::jsonb)`)).toMatch(/permission denied/);
   const ops = stateToOps(await load(), { ...(await load()), revision: 1 });
   // service_role may call mock_apply (fails only on our own revision check here, not on permissions)
   expect(await as("service_role", `select mock_apply(0, '${JSON.stringify(ops)}'::jsonb)`)).not.toMatch(/permission denied/);
+});
+
+test("members: at most 4 per team, unique names, PIN lockout after 5 misses, removed with their team", async () => {
+  const pg = new PGlite();
+  await pg.exec(schema);
+  await pg.exec(`insert into mock_teams (id, short, name, color, purse) values ('csk', 'CSK', 'Chennai', '#ff0', 100), ('mi', 'MI', 'Mumbai', '#00f', 100)`);
+  const add = (id: string, team: string, name: string) =>
+    pg.query("insert into mock_members (id, team_id, name, pin_hash, link_hash) values ($1, $2, $3, $4, $5)", [id, team, name, `pin-${id}`, `link-${id}`]);
+  for (const n of ["a", "b", "c", "d"]) await add(n, "csk", n.toUpperCase());
+  await expect(add("e", "csk", "E")).rejects.toThrow(/already has 4 members/);
+  await add("e", "mi", "E");
+  await expect(add("f", "mi", "e")).rejects.toThrow(/duplicate|unique/);
+  await expect(add("g", "nope", "G")).rejects.toThrow(/foreign key/);
+
+  const login = async (id: string, hash: string) => (await pg.query<{ r: any }>("select mock_member_login($1, $2) as r", [id, hash])).rows[0].r;
+  expect(await login("a", "pin-a")).toMatchObject({ ok: true, team: "csk", name: "A", version: 1 });
+  expect(await login("zz", "pin-a")).toMatchObject({ ok: false, reason: "unknown" });
+  expect(await login("a", "pin-b")).toMatchObject({ ok: false, reason: "wrong", left: 4 });
+  expect(await login("a", "pin-b")).toMatchObject({ ok: false, reason: "wrong", left: 3 });
+  // a correct PIN resets the counter
+  expect(await login("a", "pin-a")).toMatchObject({ ok: true });
+  for (let left = 4; left >= 1; left--) expect(await login("a", "bad")).toMatchObject({ reason: "wrong", left });
+  expect(await login("a", "bad")).toMatchObject({ ok: false, reason: "locked" });
+  // locked: even the right PIN is refused until the lock ends
+  expect(await login("a", "pin-a")).toMatchObject({ ok: false, reason: "locked" });
+  await pg.exec("update mock_members set locked_until = now() - interval '1 second' where id = 'a'");
+  expect(await login("a", "pin-a")).toMatchObject({ ok: true });
+
+  await pg.exec("delete from mock_teams where id = 'csk'");
+  expect((await pg.query("select id from mock_members")).rows).toEqual([{ id: "e" }]);
 });

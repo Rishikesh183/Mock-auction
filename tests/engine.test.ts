@@ -2,7 +2,7 @@
 import { test } from "vitest";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { apply, stateFromPreset, teamStats, bidAmount, money, AuctionError, type State } from "../lib/engine";
+import { apply, stateFromPreset, teamStats, bidAmount, money, maxBid, reserveProblem, AuctionError, type State } from "../lib/engine";
 
 const real = JSON.parse(readFileSync(new URL("../data/preset-ipl-2027.json", import.meta.url)));
 // Rules tests use empty squads and ₹120 Cr so numbers stay simple.
@@ -173,4 +173,18 @@ test("reset keeps teams/players, clears sales", () => {
   assert.equal(s.phase, "setup");
   assert.ok(s.players.every((p) => p.status === "available"));
   assert.ok(s.revision > 0);
+});
+
+test("maxBid: purse left minus reserve for the open slots, 0 when the squad is full", () => {
+  let s = fresh();
+  // empty squad, ₹120 Cr, min 18 → after this buy 17 slots × 30 L must stay in reserve
+  assert.equal(maxBid(s, "mi"), 12000 - 17 * 30);
+  // maxBid is exactly the edge of the reserve rule
+  assert.equal(reserveProblem(s, "mi", maxBid(s, "mi")), null);
+  assert.ok(reserveProblem(s, "mi", maxBid(s, "mi") + 5));
+  s = apply(s, { type: "settings.update", settings: { enforceReserve: false } }, 2);
+  assert.equal(maxBid(s, "mi"), 12000);
+  const full = { ...s, teams: s.teams.map((t) => (t.id === "mi" ? { ...t, retained: Array.from({ length: 25 }, (_, i) => ({ name: `P${i}`, price: 30, country: "India", overseas: false, keeper: false, traded: false })) } : t)) };
+  assert.equal(maxBid(full, "mi"), 0);
+  assert.equal(maxBid(s, "nope"), 0);
 });

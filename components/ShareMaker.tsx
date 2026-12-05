@@ -4,17 +4,20 @@ import { display } from "@/app/fonts";
 import { teamById } from "@/lib/engine";
 import { drawCard, FORMATS, type CardOptions, type Format, type Theme } from "@/lib/shareCard";
 import { useAuction } from "@/lib/useAuction";
+import { memberNames, useRoster } from "@/lib/useViewer";
 import { Nav, SetupNotice, TopBar } from "./ui";
 
 const FONT = display.style.fontFamily;
 
-export default function ShareMaker() {
+/** `lockedTeam`: a logged-in member makes the post for their own team only. Without it (admin) any team. */
+export default function ShareMaker({ lockedTeam }: { lockedTeam?: string }) {
   const { state: s, status, error } = useAuction();
+  const { roster } = useRoster();
   const canvas = useRef<HTMLCanvasElement>(null);
   const [fontsReady, setFontsReady] = useState(false);
   const [canShare, setCanShare] = useState(false);
   const [o, setO] = useState<CardOptions>({
-    team: "",
+    team: lockedTeam ?? "",
     format: "post",
     theme: "team",
     headline: "MY SQUAD",
@@ -35,14 +38,16 @@ export default function ShareMaker() {
 
   // Pick the team from ?team=… once teams are known, else the first team.
   useEffect(() => {
-    if (!s?.teams.length || teamById(s, o.team)) return;
+    if (lockedTeam || !s?.teams.length || teamById(s, o.team)) return;
     const wanted = new URLSearchParams(location.search).get("team");
     set("team", wanted && teamById(s, wanted) ? wanted : s.teams[0].id);
   }, [s, o.team]);
 
+  const members = memberNames(roster, o.team);
+  const membersKey = members.join("|");
   useEffect(() => {
-    if (s && canvas.current) drawCard(canvas.current, s, o);
-  }, [s, o, fontsReady]);
+    if (s && canvas.current) drawCard(canvas.current, s, { ...o, members });
+  }, [s, o, fontsReady, membersKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (s) document.title = `Share your squad — ${s.settings.title}`;
@@ -72,15 +77,18 @@ export default function ShareMaker() {
 
   return (
     <>
-      <TopBar title={s?.settings.title} subtitle="Share-post maker" phase={s?.phase} status={status}>
-        <Nav active="/share" />
+      <TopBar title={s?.settings.title} subtitle={lockedTeam ? "My share post" : "Share posts (admin)"} phase={s?.phase} status={status}>
+        <Nav active={lockedTeam ? "/my" : "/share"} />
       </TopBar>
       {!s ? (
         <SetupNotice status={status} error={error} />
       ) : (
         <main className="share">
           <section className="panel controls" aria-labelledby="share-title">
-            <h2 id="share-title">Your post</h2>
+            <h2 id="share-title">{lockedTeam ? "Your squad post" : "Squad post for any team"}</h2>
+            {lockedTeam ? (
+              <p className="locked-team">{teamById(s, o.team)?.name ?? "Your team is not in this auction"}</p>
+            ) : (
             <label>
               Team
               <select value={o.team} onChange={(e) => {
@@ -90,6 +98,7 @@ export default function ShareMaker() {
                 {s.teams.map((t) => <option key={t.id} value={t.id}>{t.short} — {t.name}</option>)}
               </select>
             </label>
+            )}
             <label>
               Size
               <select value={o.format} onChange={(e) => set("format", e.target.value as Format)}>

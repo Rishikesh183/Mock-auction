@@ -7,3 +7,4 @@ next-env.d.ts
 .env*.local
 .vercel
 .next-e2e/
+team-logins.local.txt

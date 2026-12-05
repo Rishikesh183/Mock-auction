@@ -1,7 +1,7 @@
 import "server-only";
-import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
+import { hmac, rateLimited, safeEqual } from "./session";
 
 // Admin login: one username/password from the environment, kept in a signed,
 // httpOnly cookie. There is deliberately no default password: without the env
@@ -18,12 +18,7 @@ function config() {
 }
 export const adminConfigured = () => config() !== null;
 
-const sign = (payload: string, secret: string) => createHmac("sha256", secret).update(payload).digest("base64url");
-function safeEqual(a: string, b: string) {
-  const ab = Buffer.from(a);
-  const bb = Buffer.from(b);
-  return ab.length === bb.length && timingSafeEqual(ab, bb);
-}
+const sign = (payload: string, secret: string) => hmac(secret, payload);
 
 export function checkCredentials(username: string, password: string): boolean {
   const c = config();
@@ -73,17 +68,8 @@ export function sameOrigin(req: NextRequest): boolean {
   }
 }
 
-const attempts = new Map<string, { n: number; first: number }>();
-export function loginRateLimited(req: NextRequest): boolean {
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
-  const now = Date.now();
-  const a = attempts.get(ip);
-  if (!a || now - a.first > 10 * 60_000) {
-    attempts.set(ip, { n: 1, first: now });
-    return false;
-  }
-  a.n += 1;
-  return a.n > 10; // 10 tries per 10 minutes per server instance
-}
+export const clientIp = (req: NextRequest) => req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
+/** 10 tries per 10 minutes per IP (per server instance). */
+export const loginRateLimited = (req: NextRequest, bucket = "admin") => rateLimited(clientIp(req), bucket);
 
 export const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: { "Cache-Control": "no-store" } });
