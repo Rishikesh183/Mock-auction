@@ -243,7 +243,7 @@ export default function LiveBoard() {
         </div>
         <Stage s={s} stamp={stamp} />
         <aside className="live-side" aria-label="Bids and sales">
-          <section aria-labelledby="bids-h">
+          <section aria-labelledby="bids-h" className="side-bids">
             <h2 id="bids-h" className="side-h">
               Bids
             </h2>

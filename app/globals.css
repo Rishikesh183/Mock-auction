@@ -590,6 +590,19 @@
   .live-side {
     grid-area: side; display: grid; grid-template-rows: auto auto; align-content: start; gap: 1.25rem;
     padding: 1rem 1.1rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); min-inline-size: 0;
+    /* Desktop: the side never decides the screen's height. A long bid ladder used to stretch
+       the row, the stage grew and the player + bid slab slid down out of view. Now the row is
+       sized by the stage alone; the ladder keeps the newest bids and fades out the oldest. */
+    @media (width >= 60rem) {
+      contain: size; overflow: hidden;
+      display: flex; flex-direction: column; justify-content: flex-start;
+      & > section { min-block-size: 0; overflow: hidden; display: flex; flex-direction: column; }
+      /* bids first: on a short screen "Just sold" gives up rows before the ladder does */
+      & .side-bids { flex: 1 1 0; min-block-size: min(14rem, 60%); mask-image: linear-gradient(to bottom, #000 calc(100% - 2.5rem), transparent); }
+      & .side-bids + section { flex: 0 1 auto; }
+      /* rows that don't fit wrap into a hidden second column: whole rows drop, never half a row */
+      & .sold-list { flex: 1 1 auto; min-block-size: 0; display: flex; flex-flow: column wrap; column-gap: 2rem; & li { inline-size: 100%; } }
+    }
   }
   .side-h { font: 800 1.05rem/1 var(--font-display); letter-spacing: 0.08em; text-transform: uppercase; padding-block-end: 0.45rem; margin-block-end: 0.35rem; border-block-end: 2px solid var(--text-1); }
   .ladder, .sold-list { list-style: none; margin: 0; padding: 0; display: grid; }
