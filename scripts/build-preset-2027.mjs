@@ -50,8 +50,10 @@ const players = list.map((p) => ({
 // Official IPL retention list (iplt20.com, "TATA IPL 2027 Player Retentions Announced",
 // 18 Nov 2026) wins over the tracker. Checked 2026-12-06:
 // - Players the tracker marks "released" but the official list retains.
-//   PBKS: Marco Jansen (official PBKS 19 players, ₹18.60 Cr). LSG: Arshin Kulkarni (LSG 18).
-const OFFICIAL_RETAINED = { PBKS: ["Marco Jansen"], LSG: ["Arshin Kulkarni"] };
+//   LSG: Arshin Kulkarni (official LSG 18 players).
+//   (Marco Jansen was on PBKS's official list but has since retired — user, 2026-12-06: he stays
+//   out of the squad and his ₹7 Cr goes back into the purse, see PURSE_OVERRIDE.)
+const OFFICIAL_RETAINED = { LSG: ["Arshin Kulkarni"] };
 // - Official spellings for retained players (tracker name → iplt20.com name).
 const OFFICIAL_NAME = {
   "Aquib Dar": "Auqib Dar", "Lungi Ngidi": "Lungisani Ngidi", "Gurnoor Brar": "Gurnoor Singh Brar",
@@ -61,15 +63,16 @@ const OFFICIAL_NAME = {
 };
 // Purse changes after the retention list. MI: ₹32.60 → ₹30.25 Cr (iplt20.com/auction; revised
 // under the IPL trade rules after Hardik Pandya's move to PBKS) — user confirmed 2026-12-06.
-const PURSE_OVERRIDE = { MI: 30.25 };
+// PBKS: ₹18.60 Cr + ₹7 Cr for Marco Jansen (retired) = ₹25.60 Cr — user, 2026-12-06.
+const PURSE_OVERRIDE = { MI: 30.25, PBKS: 25.6 };
 // Official squad size and purse per team (same article): the build fails if the data drifts.
-const OFFICIAL = { CSK: [19, 2805], DC: [16, 3950], GT: [22, 875], KKR: [17, 4165], LSG: [18, 4745], MI: [16, 3025], PBKS: [19, 1860], RCB: [20, 1415], RR: [19, 2705], SRH: [18, 4015] };
+const OFFICIAL = { CSK: [19, 2805], DC: [16, 3950], GT: [22, 875], KKR: [17, 4165], LSG: [18, 4745], MI: [16, 3025], PBKS: [18, 2560], RCB: [20, 1415], RR: [19, 2705], SRH: [18, 4015] };
 
 const teams = TEAMS.map((t) => {
   let purse = tracker.teams.find((x) => x.team_code === t.code)?.purse;
   if (purse == null) throw new Error(`No purse for ${t.code}`);
   if (PURSE_OVERRIDE[t.code] != null) {
-    notes.push(`${t.code} purse revised from ₹${purse} Cr to ₹${PURSE_OVERRIDE[t.code]} Cr (official auction page).`);
+    notes.push(`${t.code} purse revised from ₹${purse} Cr to ₹${PURSE_OVERRIDE[t.code]} Cr (PURSE_OVERRIDE: MI after the Hardik trade, PBKS + Jansen refund).`);
     purse = PURSE_OVERRIDE[t.code];
   }
   const keep = new Set((OFFICIAL_RETAINED[t.code] ?? []).map(key));
