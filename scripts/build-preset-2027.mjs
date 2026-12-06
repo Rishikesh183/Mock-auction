@@ -47,34 +47,54 @@ const players = list.map((p) => ({
   base: p.reserve,
 }));
 
-// Players released after the tracker snapshot was taken: the snapshot already marks them
-// "released" (so they are not retained) but its purse does not include their money yet.
-// PBKS released Marco Jansen (₹7 Cr) — user, 2026-12-05. PBKS: 18.6 → 25.6 Cr.
-const RELEASED_REFUND = { PBKS: [{ name: "Marco Jansen", cr: 7 }] };
+// Official IPL retention list (iplt20.com, "TATA IPL 2027 Player Retentions Announced",
+// 18 Nov 2026) wins over the tracker. Checked 2026-12-06:
+// - Players the tracker marks "released" but the official list retains.
+//   PBKS: Marco Jansen (official PBKS 19 players, ₹18.60 Cr). LSG: Arshin Kulkarni (LSG 18).
+const OFFICIAL_RETAINED = { PBKS: ["Marco Jansen"], LSG: ["Arshin Kulkarni"] };
+// - Official spellings for retained players (tracker name → iplt20.com name).
+const OFFICIAL_NAME = {
+  "Aquib Dar": "Auqib Dar", "Lungi Ngidi": "Lungisani Ngidi", "Gurnoor Brar": "Gurnoor Singh Brar",
+  "Arshad Khan": "Mohd. Arshad Khan", "Ravi Sai Kishore": "R. Sai Kishore", "Varun Chakravarthy": "Varun Chakaravarthy",
+  "Raj Bawa": "Raj Angad Bawa", "Vijaykumar Vyshak": "Vyshak Vijaykumar", "Mohammad Shami": "Mohammed Shami",
+  "Vaibhav Suryavanshi": "Vaibhav Sooryavanshi", "Rasikh Salam": "Rasikh Dar", "R Smaran": "Smaran Ravichandran",
+};
+// Purse changes after the retention list. MI: ₹32.60 → ₹30.25 Cr (iplt20.com/auction; revised
+// under the IPL trade rules after Hardik Pandya's move to PBKS) — user confirmed 2026-12-06.
+const PURSE_OVERRIDE = { MI: 30.25 };
+// Official squad size and purse per team (same article): the build fails if the data drifts.
+const OFFICIAL = { CSK: [19, 2805], DC: [16, 3950], GT: [22, 875], KKR: [17, 4165], LSG: [18, 4745], MI: [16, 3025], PBKS: [19, 1860], RCB: [20, 1415], RR: [19, 2705], SRH: [18, 4015] };
 
 const teams = TEAMS.map((t) => {
   let purse = tracker.teams.find((x) => x.team_code === t.code)?.purse;
   if (purse == null) throw new Error(`No purse for ${t.code}`);
-  for (const r of RELEASED_REFUND[t.code] ?? []) {
-    const p = tracker.players.find((x) => x.team === t.code && key(x.name) === key(r.name));
-    if (!p || p.status !== "released" || Number(p.price) !== r.cr) throw new Error(`Check the refund for ${r.name} (${t.code})`);
-    purse = Number(purse) + r.cr;
-    notes.push(`${r.name} released by ${t.code}: ₹${r.cr} Cr added to the purse.`);
+  if (PURSE_OVERRIDE[t.code] != null) {
+    notes.push(`${t.code} purse revised from ₹${purse} Cr to ₹${PURSE_OVERRIDE[t.code]} Cr (official auction page).`);
+    purse = PURSE_OVERRIDE[t.code];
+  }
+  const keep = new Set((OFFICIAL_RETAINED[t.code] ?? []).map(key));
+  for (const n of keep) {
+    const p = tracker.players.find((x) => x.team === t.code && key(x.name) === n);
+    if (!p || p.status !== "released") throw new Error(`Check ${n} (${t.code}): expected "released" in the tracker`);
+    notes.push(`${p.name} (${t.code}) is "released" in the tracker but retained on the official IPL list: kept in ${t.code}'s squad.`);
   }
   const retained = tracker.players
-    .filter((p) => p.team === t.code && p.status === "retained")
+    .filter((p) => p.team === t.code && (p.status === "retained" || keep.has(key(p.name))))
     .filter((p) => {
       const a = inAuction.get(key(p.name));
       if (a) notes.push(`${p.name} (${t.code}) is retained in the tracker but is #${a.sr} on the official auction list: kept in the auction pool, left out of ${t.code}'s retained squad.`);
       return !a;
     })
-    .map((p) => ({ name: p.name, price: Math.round(Number(p.price) * 100), country: p.country ?? "India", overseas: !!p.country, keeper: !!p.wk, traded: p.via === "trade" }));
+    .map((p) => ({ name: OFFICIAL_NAME[p.name] ?? p.name, price: Math.round(Number(p.price) * 100), country: p.country ?? "India", overseas: !!p.country, keeper: !!p.wk, traded: p.via === "trade" }));
+  const [n, lakh] = OFFICIAL[t.code];
+  if (retained.length !== n || Math.round(Number(purse) * 100) !== lakh)
+    throw new Error(`${t.code}: ${retained.length} retained / ₹${purse} Cr, official ${n} / ₹${lakh / 100} Cr`);
   return { code: t.code, name: t.name, color: t.color, purse: Math.round(Number(purse) * 100), retained };
 });
 
 const out = {
   season: 2027,
-  note: "Auction pool = official TATA IPL 2027 auction list (3 Dec 2026), reserve prices in lakhs. Teams = retained squads and purse left from auction-tracker.",
+  note: "Auction pool = official TATA IPL 2027 auction list (3 Dec 2026), reserve prices in lakhs. Teams = retained squads and purse left from auction-tracker, checked against the official IPL retention list (18 Nov 2026).",
   trackerFetchedAt: tracker.fetchedAt,
   notes,
   teams,

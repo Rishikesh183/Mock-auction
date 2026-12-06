@@ -1165,3 +1165,68 @@
   .backup-box { display: grid; gap: 0.6rem; }
   .backup-box textarea { min-block-size: 8rem; font-family: ui-monospace, monospace; }
 }
+
+@layer components {
+  /* ---------- hammer: sold / unsold ---------- */
+  .hammer {
+    --hc: var(--ok);
+    position: absolute; inset: 0; z-index: 6; display: grid; place-content: center; justify-items: center; gap: 0.5rem;
+    padding: 1rem; text-align: center; pointer-events: none; overflow: hidden;
+    background: radial-gradient(circle at 50% 45%, color-mix(in oklab, var(--hc) 22%, transparent), transparent 60%), rgb(4 6 10 / 0.975);
+    animation: hammer-out 0.45s ease 4s both;
+    &.unsold { --hc: var(--danger); }
+    & .hammer-scene { position: relative; inline-size: clamp(9rem, 30cqi, 15rem); aspect-ratio: 200 / 140; }
+    & .gavel { inline-size: 100%; block-size: 100%; overflow: visible; }
+    & .block { fill: #6b4a2b; stroke: #2b1c0f; stroke-width: 2; }
+    & .handle { stroke: #8a5a32; stroke-width: 9; stroke-linecap: round; }
+    & .head { fill: #a86f3e; stroke: #3a2412; stroke-width: 2.5; }
+    & .band { fill: #e3b04b; }
+    & .arm { transform-box: view-box; transform-origin: 178px 35px; animation: hammer-swing 0.6s cubic-bezier(0.55, 0, 0.8, 0.2) both; }
+    & .ring { fill: none; stroke: var(--hc); stroke-width: 3; transform-box: fill-box; transform-origin: center; opacity: 0; animation: hammer-ring 0.7s ease-out 0.42s both; }
+    & .ring.r2 { animation-delay: 0.55s; }
+    & .bits { position: absolute; inset: auto 0 18% 30%; }
+    & .bits i {
+      position: absolute; inline-size: 0.5rem; block-size: 0.8rem; opacity: 0;
+      background: var(--hc); animation: hammer-bit 1.1s cubic-bezier(0.2, 0.7, 0.4, 1) 0.45s both;
+    }
+    & .bits i:nth-child(3n) { background: var(--accent); }
+    & .bits i:nth-child(4n) { background: #fff; }
+    & .hammer-word { color: var(--hc); animation: hammer-word 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) 0.45s both; }
+    & .big {
+      display: inline-block; padding: 0.1rem 1.5rem; border: 0.35rem solid currentColor; transform: rotate(-4deg);
+      font: 800 clamp(3rem, 1rem + 12cqi, 8rem)/0.95 var(--font-display); letter-spacing: 0.08em; text-transform: uppercase;
+    }
+    & .sub { margin-block-start: 0.75rem; color: #fff; font: 700 clamp(1rem, 0.8rem + 1.4cqi, 1.7rem)/1.2 var(--font-display); text-transform: uppercase; }
+    & .chip { padding: 0 0.4rem; background: var(--c); color: var(--on-c); }
+  }
+  @keyframes hammer-swing {
+    0% { transform: rotate(-58deg); }
+    62% { transform: rotate(3deg); }
+    74% { transform: rotate(-9deg); }
+    86% { transform: rotate(1deg); }
+    100% { transform: rotate(-2deg); }
+  }
+  @keyframes hammer-ring { 0% { opacity: 1; transform: scale(0.3); } 100% { opacity: 0; transform: scale(5); } }
+  @keyframes hammer-bit {
+    0% { opacity: 1; transform: translate(0, 0) rotate(0); }
+    100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); }
+  }
+  @keyframes hammer-word { from { opacity: 0; transform: scale(1.9); } }
+  @keyframes hammer-out { to { opacity: 0; visibility: hidden; } }
+  @media (prefers-reduced-motion: reduce) {
+    .hammer .arm, .hammer .ring, .hammer .bits, .hammer .hammer-word { animation: none; }
+    .hammer .ring, .hammer .bits { display: none; }
+  }
+  .bid-console { position: relative; container-type: inline-size; }
+  .bid-console:has(.hammer) { min-block-size: 27rem; }
+
+  .sound-toggle {
+    display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.3rem 0.6rem;
+    border: 1px solid var(--border); background: transparent; color: var(--text-3);
+    font: 600 0.8rem/1 var(--font-body); cursor: pointer;
+    &.on { color: var(--text-1, #fff); }
+    &.blocked { border-color: var(--warn); color: var(--warn); animation: pulse-warn 1.4s ease-in-out infinite; }
+  }
+  @keyframes pulse-warn { 50% { background: color-mix(in oklab, var(--warn) 18%, transparent); } }
+  body.obs .sound-toggle { display: none; }
+}

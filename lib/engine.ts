@@ -554,7 +554,9 @@ export function apply(input: State, action: Action, now = Date.now(), rng: () =>
         const clean = cleanPlayer({ ...p, id: existing.id }, ids);
         Object.assign(existing, { ...clean, status: existing.status });
       } else {
-        state.players.push(cleanPlayer({ ...p, id: undefined }, new Set(state.players.map((x) => x.id))));
+        // A new player keeps the id the admin picked (so it can go on the block right after),
+        // unless it is taken or malformed: then cleanPlayer makes one from the name.
+        state.players.push(cleanPlayer(p, new Set(state.players.map((x) => x.id))));
       }
       break;
     }

@@ -111,7 +111,8 @@ Mistakes: **Undo bid**, **Withdraw** (player goes back, bids discarded), in the 
 * `data/source/tracker-squads.json`: squads and purses from auction-tracker (snapshot 2026-12-03).
 * `data/preset-ipl-2027.json` is built from both by `npm run build:preset`. `supabase/seed.sql` is built from the preset by `npm run build:seed`.
 * Where the sources disagree, the official list wins. For example, Himmat Singh is on the auction list (#32), so he is in the pool and not in LSG's retained squad.
-* Releases after the tracker snapshot are listed in `RELEASED_REFUND` in `scripts/build-preset-2027.mjs`: the player's price goes back into the purse. Currently: PBKS released Marco Jansen (₹7 Cr), so PBKS has ₹25.6 Cr.
+* Teams are checked against the official IPL retention list (iplt20.com, 18 Nov 2026): `OFFICIAL` (squad size + purse per team), `OFFICIAL_RETAINED` (players the tracker wrongly marks released: Marco Jansen PBKS, Arshin Kulkarni LSG) and `OFFICIAL_NAME` (official spellings) in `scripts/build-preset-2027.mjs`. The build stops if a team stops matching.
+* Sold / unsold sounds (`public/sounds/`) are mixed from Mixkit clips ("Hammer hit on wood", "Huge crowd cheering victory", "Losing piano"), Mixkit Sound Effects Free License.
 
 ## Cricmawa
 

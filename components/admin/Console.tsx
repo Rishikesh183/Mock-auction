@@ -5,6 +5,7 @@ import { bidAmount, contest, entryProblem, hardProblem, maxBid, money, playerByI
 import { downloadAllCards } from "@/lib/shareAll";
 import { PhasePill, PlayerTags, TeamBadge, teamVars } from "../ui";
 import { Field, LakhsInput, useAdmin } from "./context";
+import { usePlayerEditor } from "./PlayerForm";
 
 const RAISE_KEYS = "QWERTY";
 
@@ -61,6 +62,7 @@ function Players({ filters, setFilters, search }: { filters: Filters; setFilters
     [players, filters.status, filters.type, filters.set, q],
   );
   const canOpen = s.phase === "live" && !s.lot;
+  const addPlayer = usePlayerEditor();
   const open = useMemo(() => (id: string) => void run({ type: "lot.open", playerId: id }), [run]);
   const f = <K extends keyof Filters>(k: K, v: Filters[K]) => setFilters({ ...filters, [k]: v });
   return (
@@ -68,6 +70,7 @@ function Players({ filters, setFilters, search }: { filters: Filters; setFilters
       <div className="panel-head">
         <h2 id="players-title">Players</h2>
         <span className="muted small num">{list.length} shown</span>
+        <button type="button" className="btn sm" onClick={() => void addPlayer()} title="Add a requested player (optionally straight onto the block)">+ Add player</button>
       </div>
       <input
         ref={search}

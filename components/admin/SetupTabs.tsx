@@ -1,4 +1,5 @@
 "use client";
+import { usePlayerEditor } from "./PlayerForm";
 import { useState } from "react";
 import { money, teamById, teamStats, type Player, type Team } from "@/lib/engine";
 import { PlayerTags, TeamBadge } from "../ui";
@@ -168,40 +169,7 @@ export function PlayersTab() {
   const [csv, setCsv] = useState("");
   const [mode, setMode] = useState<"append" | "replace">("append");
 
-  async function editPlayer(p?: Player) {
-    const v = p ?? { name: "", country: "India", base: 30, overseas: false, keeper: false, role: "", set: "", originalTeam: "" };
-    const f = await form(p ? `Edit ${p.name}` : "Add player", (
-      <>
-        <Field label="Name"><input type="text" name="name" required maxLength={60} defaultValue={v.name} autoFocus /></Field>
-        <Field label="Country"><input type="text" name="country" maxLength={30} defaultValue={v.country} /></Field>
-        <Field label="Base price (lakhs)"><LakhsInput name="base" value={v.base} /></Field>
-        <Field label="Role"><input type="text" name="role" maxLength={30} defaultValue={v.role} placeholder="Batter / Bowler / All-rounder…" /></Field>
-        <Field label="Set / category"><input type="text" name="set" maxLength={30} defaultValue={v.set} placeholder="Marquee, Set 1…" /></Field>
-        <Field label="Previous team"><input type="text" name="orig" maxLength={12} defaultValue={v.originalTeam} placeholder="Previous team (optional)" /></Field>
-        <label className="check"><input type="checkbox" name="overseas" defaultChecked={v.overseas} />Overseas</label>
-        <label className="check"><input type="checkbox" name="keeper" defaultChecked={v.keeper} />Wicketkeeper</label>
-      </>
-    ));
-    if (!f) return;
-    await run(
-      {
-        type: "player.upsert",
-        player: {
-          ...(p ?? {}),
-          id: p?.id,
-          name: f.get("name"),
-          country: f.get("country"),
-          base: Number(f.get("base")),
-          role: f.get("role"),
-          set: f.get("set"),
-          originalTeam: f.get("orig"),
-          overseas: f.has("overseas"),
-          keeper: f.has("keeper"),
-        },
-      },
-      "Player saved.",
-    );
-  }
+  const editPlayer = usePlayerEditor();
 
   const q = search.trim().toLowerCase();
   const list = s.players

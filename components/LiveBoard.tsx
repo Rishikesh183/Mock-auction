@@ -13,6 +13,7 @@ import {
 import { onColor } from "@/lib/format";
 import { useAuction } from "@/lib/useAuction";
 import { FollowButton, PROMPT_EVENT } from "./Follow";
+import { Hammer, SoundToggle, useHammer } from "./Hammer";
 import { Nav, PlayerTags, SetupNotice, teamVars, TopBar } from "./ui";
 
 const leadVars = (color?: string) =>
@@ -22,7 +23,7 @@ const leadVars = (color?: string) =>
 
 function Stage({ s, stamp }: { s: State; stamp: AuctionEvent | null }) {
   const lot = s.lot;
-  const stampEl = stamp && <Stamp s={s} ev={stamp} />;
+  const stampEl = stamp && <Hammer s={s} ev={stamp} />;
   if (!lot) {
     const last = s.sales.at(-1);
     const lastP = last && playerById(s, last.playerId);
@@ -119,23 +120,6 @@ function Stage({ s, stamp }: { s: State; stamp: AuctionEvent | null }) {
   );
 }
 
-function Stamp({ s, ev }: { s: State; ev: AuctionEvent }) {
-  const p = playerById(s, ev.playerId);
-  const t = teamById(s, ev.team);
-  if (!p) return null;
-  return (
-    <div className={`stamp ${ev.type}`}>
-      <div>
-        <p className="big">{ev.type === "sold" ? "Sold" : "Unsold"}</p>
-        <p className="sub">
-          {p.name}
-          {t ? ` → ${t.short} · ${money(ev.price)}` : ""}
-        </p>
-      </div>
-    </div>
-  );
-}
-
 function announcement(s: State, ev: AuctionEvent): string {
   const p = playerById(s, ev.playerId);
   const t = teamById(s, ev.team);
@@ -166,7 +150,7 @@ export default function LiveBoard() {
   const [obs] = useState(() => typeof location !== "undefined" && new URLSearchParams(location.search).has("obs"));
   const { state: s, status, error } = useAuction({ priority: obs });
   const seen = useRef<number | null>(null);
-  const [stamp, setStamp] = useState<AuctionEvent | null>(null);
+  const stamp = useHammer(s);
   const [said, setSaid] = useState("");
 
   useEffect(() => {
@@ -182,20 +166,12 @@ export default function LiveBoard() {
     if (!s) return;
     const ev = s.lastEvent;
     if (seen.current !== null && ev && ev.id !== seen.current) {
-      if (ev.type === "sold" || ev.type === "unsold") setStamp(ev);
-      else if (ev.type === "lot") setStamp(null);
       const msg = announcement(s, ev);
       if (msg) setSaid(msg);
     }
     seen.current = ev?.id ?? 0;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [evId]);
-
-  useEffect(() => {
-    if (!stamp) return;
-    const t = setTimeout(() => setStamp(null), 4500);
-    return () => clearTimeout(t);
-  }, [stamp]);
 
   // Watched the auction finish live: offer the Cricmawa card once (never on a page that loads already done).
   const phase = s?.phase;
@@ -224,6 +200,7 @@ export default function LiveBoard() {
       status={status}
     >
       <Nav active="/" />
+      <SoundToggle />
     </TopBar>
   );
   if (!s)

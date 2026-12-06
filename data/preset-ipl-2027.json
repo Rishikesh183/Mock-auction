@@ -1,9 +1,11 @@
 {
  "season": 2027,
- "note": "Auction pool = official TATA IPL 2027 auction list (3 Dec 2026), reserve prices in lakhs. Teams = retained squads and purse left from auction-tracker.",
+ "note": "Auction pool = official TATA IPL 2027 auction list (3 Dec 2026), reserve prices in lakhs. Teams = retained squads and purse left from auction-tracker, checked against the official IPL retention list (18 Nov 2026).",
  "trackerFetchedAt": "2026-12-03T17:12:31.112Z",
  "notes": [
-  "Marco Jansen released by PBKS: ₹7 Cr added to the purse.",
+  "MI purse revised from ₹32.6 Cr to ₹30.25 Cr (official auction page).",
+  "Marco Jansen (PBKS) is \"released\" in the tracker but retained on the official IPL list: kept in PBKS's squad.",
+  "Arshin Kulkarni (LSG) is \"released\" in the tracker but retained on the official IPL list: kept in LSG's squad.",
   "Himmat Singh (LSG) is retained in the tracker but is #32 on the official auction list: kept in the auction pool, left out of LSG's retained squad."
  ],
  "teams": [
@@ -171,7 +173,7 @@
    "code": "MI",
    "name": "Mumbai Indians",
    "color": "#004ba0",
-   "purse": 3260,
+   "purse": 3025,
    "retained": [
     {
      "name": "Naman Dhir",
@@ -246,7 +248,7 @@
      "traded": false
     },
     {
-     "name": "Raj Bawa",
+     "name": "Raj Angad Bawa",
      "price": 30,
      "country": "India",
      "overseas": false,
@@ -390,7 +392,7 @@
      "traded": false
     },
     {
-     "name": "Varun Chakravarthy",
+     "name": "Varun Chakaravarthy",
      "price": 1200,
      "country": "India",
      "overseas": false,
@@ -558,7 +560,7 @@
      "traded": true
     },
     {
-     "name": "R Smaran",
+     "name": "Smaran Ravichandran",
      "price": 30,
      "country": "India",
      "overseas": false,
@@ -718,7 +720,7 @@
      "traded": false
     },
     {
-     "name": "Arshad Khan",
+     "name": "Mohd. Arshad Khan",
      "price": 130,
      "country": "India",
      "overseas": false,
@@ -758,7 +760,7 @@
      "traded": true
     },
     {
-     "name": "Ravi Sai Kishore",
+     "name": "R. Sai Kishore",
      "price": 200,
      "country": "India",
      "overseas": false,
@@ -766,7 +768,7 @@
      "traded": false
     },
     {
-     "name": "Gurnoor Brar",
+     "name": "Gurnoor Singh Brar",
      "price": 130,
      "country": "India",
      "overseas": false,
@@ -798,7 +800,7 @@
      "traded": false
     },
     {
-     "name": "Vaibhav Suryavanshi",
+     "name": "Vaibhav Sooryavanshi",
      "price": 110,
      "country": "India",
      "overseas": false,
@@ -934,7 +936,7 @@
      "traded": false
     },
     {
-     "name": "Mohammad Shami",
+     "name": "Mohammed Shami",
      "price": 5,
      "country": "India",
      "overseas": false,
@@ -947,7 +949,7 @@
    "code": "PBKS",
    "name": "Punjab Kings",
    "color": "#dd1f2d",
-   "purse": 2560,
+   "purse": 1860,
    "retained": [
     {
      "name": "Prabhsimran Singh",
@@ -998,6 +1000,14 @@
      "traded": false
     },
     {
+     "name": "Marco Jansen",
+     "price": 700,
+     "country": "SA",
+     "overseas": true,
+     "keeper": false,
+     "traded": false
+    },
+    {
      "name": "Priyansh Arya",
      "price": 380,
      "country": "India",
@@ -1014,7 +1024,7 @@
      "traded": false
     },
     {
-     "name": "Vijaykumar Vyshak",
+     "name": "Vyshak Vijaykumar",
      "price": 180,
      "country": "India",
      "overseas": false,
@@ -1159,6 +1169,14 @@
     },
     {
      "name": "Akash Singh",
+     "price": 30,
+     "country": "India",
+     "overseas": false,
+     "keeper": false,
+     "traded": false
+    },
+    {
+     "name": "Arshin Kulkarni",
      "price": 30,
      "country": "India",
      "overseas": false,
@@ -1358,7 +1376,7 @@
      "traded": false
     },
     {
-     "name": "Rasikh Salam",
+     "name": "Rasikh Dar",
      "price": 600,
      "country": "India",
      "overseas": false,
@@ -1414,7 +1432,7 @@
    "purse": 3950,
    "retained": [
     {
-     "name": "Lungi Ngidi",
+     "name": "Lungisani Ngidi",
      "price": 200,
      "country": "SA",
      "overseas": true,
@@ -1534,7 +1552,7 @@
      "traded": false
     },
     {
-     "name": "Aquib Dar",
+     "name": "Auqib Dar",
      "price": 840,
      "country": "India",
      "overseas": false,

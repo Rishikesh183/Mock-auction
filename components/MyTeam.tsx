@@ -1,9 +1,10 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { bidAmount, bidLimit, contest, entryProblem, hardProblem, money, onHold, playerById, teamById, teamStats, type State, type TeamStats } from "@/lib/engine";
+import { bidAmount, bidLimit, contest, entryProblem, hardProblem, money, onHold, playerById, teamById, teamStats, type AuctionEvent, type State, type TeamStats } from "@/lib/engine";
 import { PHASE_LABEL } from "@/lib/format";
 import { useAuction } from "@/lib/useAuction";
+import { Hammer, SoundToggle, useHammer } from "./Hammer";
 import { BoughtTable, RetainedList } from "./TeamParts";
 import { Nav, PlayerTags, SetupNotice, TeamBadge, teamVars, TopBar } from "./ui";
 
@@ -56,14 +57,16 @@ function TeamStrip({ s, t, me }: { s: State; t: TeamStats; me: Me }) {
 }
 
 /** The player on the block and this team's bid controls: the main thing on the page. */
-function BidConsole({ s, team }: { s: State; team: string }) {
+function BidConsole({ s, team, stamp }: { s: State; team: string; stamp: AuctionEvent | null }) {
   const lot = s.lot;
+  const hammer = stamp && <Hammer s={s} ev={stamp} mine={team} />;
   if (!lot) {
     return (
       <section className="bid-console idle" aria-labelledby="otb">
         <h2 id="otb" className="kicker">On the block</h2>
         <p className="idle-line">{s.phase === "live" ? "Next player coming up…" : PHASE_LABEL[s.phase]}</p>
         <p className="muted small">This updates the moment the auctioneer opens a player.</p>
+        {hammer}
       </section>
     );
   }
@@ -95,6 +98,7 @@ function BidConsole({ s, team }: { s: State; team: string }) {
         {lot.dropped.length > 0 && <span className="muted small">Out: {lot.dropped.map(code).join(", ")}</span>}
       </p>
       <BidPanel s={s} team={team} />
+      {hammer}
     </section>
   );
 }
@@ -206,6 +210,7 @@ function BidPanel({ s, team }: { s: State; team: string }) {
 
 export default function MyTeam({ me }: { me: Me }) {
   const { state: s, status, error } = useAuction({ priority: true });
+  const stamp = useHammer(s);
   const t = s ? teamStats(s, me.team) : null;
 
   useEffect(() => {
@@ -215,6 +220,7 @@ export default function MyTeam({ me }: { me: Me }) {
   const header = (
     <TopBar title={s?.settings.title} subtitle="My team" phase={s?.phase} status={status}>
       <Nav active="/my" />
+      <SoundToggle />
     </TopBar>
   );
   if (!s) return <>{header}<SetupNotice status={status} error={error} /></>;
@@ -233,7 +239,7 @@ export default function MyTeam({ me }: { me: Me }) {
       {header}
       <main className="page my my-bid">
         <TeamStrip s={s} t={t} me={me} />
-        <BidConsole s={s} team={t.id} />
+        <BidConsole s={s} team={t.id} stamp={stamp} />
         <div className="my-actions">
           <Link className="btn primary" href="/my/share">Make share post</Link>
           <Link className="btn" href={`/teams/${encodeURIComponent(t.id)}`}>Public team page</Link>
