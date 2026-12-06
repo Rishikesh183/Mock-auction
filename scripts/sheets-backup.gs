@@ -1,3 +1,6 @@
+/** @OnlyCurrentDoc */
+// ^ Limits this script to the one spreadsheet it is attached to (not your other sheets).
+
 /**
  * Mock auction → Google Sheet backup (plan B if the database goes down).
  *

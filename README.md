@@ -81,7 +81,7 @@ npm run dev        # http://localhost:3000
 
 ### 4. Deploy (Vercel)
 
-Import the folder or repo into Vercel and add the same environment variables (Production and Preview), plus `SHEETS_WEBHOOK_URL` / `SHEETS_WEBHOOK_SECRET` for the backup sheet. Set the function region to the Supabase project's region. Redeploy after changing a `NEXT_PUBLIC_` value, because those are baked into the build.
+Import the folder or repo into Vercel and add the same environment variables (Production and Preview), plus `SHEETS_WEBHOOK_URL` / `SHEETS_WEBHOOK_SECRET` for the backup sheet. The function region is pinned to the Supabase project's region in `vercel.json` (`hnd1`, Tokyo: this project's database is in AWS ap-northeast-1). If you move the database, change it there. Redeploy after changing a `NEXT_PUBLIC_` value, because those are baked into the build.
 
 **Viewer limit:** each open page holds one Realtime connection (free plan: 200). Pages keep working past the limit by polling Supabase directly, a little more slowly. See “Team bidding: scale and edge cases”.
 
